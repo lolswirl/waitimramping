@@ -11,7 +11,7 @@ import Reveal from "@components/Reveal/Reveal";
 import { CONTENT_WIDTH, FONT, HAIRLINE, MONO_FONT } from "@components/Theme/tokens";
 import { motion } from "@components/Theme/motion";
 
-const CURRENT_PATCH = "12.1.5";
+const CURRENT_PATCH = "12.1.7";
 
 const leadTools = [
     {
