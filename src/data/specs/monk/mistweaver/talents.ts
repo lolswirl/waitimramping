@@ -133,6 +133,7 @@ const talents = {
         name: "Celestial Harmony",
         id: 343655,
         icon: 'ability_monk_jadeserpentbreath',
+        // TODO: derive 0.81 from the Mistweaver Monk core passive -19% spell coefficient effect instead of hardcoding it
         formula: (stats) => (stats.totalHp ?? 0) * (25 * 0.81) / 100 * (1 + stats.versatility / 100),
         targets: 5,
     },
@@ -324,6 +325,7 @@ const talents = {
         display: {
             name: "Chi Cocoon (Spiritfont)"
         },
+        // TODO: derive 0.81 from the Mistweaver Monk core passive -19% spell coefficient effect instead of hardcoding it
         formula: (stats) => (stats.totalHp ?? 0) * (25 * 0.81 * 0.30) / 100 * (1 + stats.versatility / 100), // 30% effectiveness from regular chi cocoons
     },
     ZEN_PULSE: {
@@ -647,6 +649,7 @@ const talents = {
         id: 443110,
         icon: 'ability_monk_chargingoxwave',
         heroTalent: COTC,
+        // TODO: derive 0.81 from the Mistweaver Monk core passive -19% spell coefficient effect instead of hardcoding it
         coeff: 1.89 * 0.81,
         targets: 5,
     },
