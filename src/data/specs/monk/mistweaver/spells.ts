@@ -172,7 +172,7 @@ const spells = {
         cooldown: 90,
         school: SCHOOLS.NATURE,
         coeff: {
-            damage: 1.716 * 5,
+            damage: 3.861 * 5,
             healing: 11 * 5,
         },
         effects: {

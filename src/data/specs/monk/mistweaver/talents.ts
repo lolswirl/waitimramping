@@ -59,7 +59,7 @@ const talents = {
         id: 388023,
         icon: 'inv_misc_book_07',
         effects: {
-            transferRate: 0.25,
+            transferRate: 0.21,
             armorModifier: 0.7, // sad
         }
     },
@@ -87,7 +87,7 @@ const talents = {
         icon: 'monk_stance_redcrane',
         effects: {
             targetsPerSCK: 1,
-            transferRate: 2.80,
+            transferRate: 2.40,
             armorModifier: 0.7,
             tigerPalmHits: 2,
             blackoutKickHits: 2,
@@ -133,7 +133,8 @@ const talents = {
         name: "Celestial Harmony",
         id: 343655,
         icon: 'ability_monk_jadeserpentbreath',
-        formula: (stats) => (stats.totalHp ?? 0) * 24 / 100 * (1 + stats.versatility / 100),
+        // TODO: derive 0.81 from the Mistweaver Monk core passive -19% spell coefficient effect instead of hardcoding it
+        formula: (stats) => (stats.totalHp ?? 0) * (25 * 0.81) / 100 * (1 + stats.versatility / 100),
         targets: 5,
     },
     JADE_BOND: {
@@ -267,6 +268,9 @@ const talents = {
         name: "Mana Tea",
         id: 115869,
         icon: 'monk_ability_cherrymanatea',
+        effects: {
+            tickRate: 0.4,
+        }
     },
     SHAOHAOS_LESSONS: {
         name: "Shaohao's Lessons",
@@ -321,7 +325,8 @@ const talents = {
         display: {
             name: "Chi Cocoon (Spiritfont)"
         },
-        formula: (stats) => (stats.totalHp ?? 0) * (24 * 0.30) / 100 * (1 + stats.versatility / 100), // 30% effectiveness from regular chi cocoons
+        // TODO: derive 0.81 from the Mistweaver Monk core passive -19% spell coefficient effect instead of hardcoding it
+        formula: (stats) => (stats.totalHp ?? 0) * (25 * 0.81 * 0.30) / 100 * (1 + stats.versatility / 100), // 30% effectiveness from regular chi cocoons
     },
     ZEN_PULSE: {
         name: "Zen Pulse",
@@ -456,6 +461,9 @@ const talents = {
         name: "Refreshment",
         id: 467270,
         icon: 'inv_misc_gem_pearl_06',
+        effects: {
+            manaTeaStacks: 3,
+        }
     },
     HEALING_ELIXIR: {
         name: "Healing Elixir",
@@ -474,6 +482,9 @@ const talents = {
         name: "Energizing Brew",
         id: 422031,
         icon: "ui_profession_herbalism",
+        effects: {
+            tickTimeReduction: 0.4,
+        }
     },
 
     // hero talents
@@ -621,8 +632,8 @@ const talents = {
         icon: 'ability_monk_summontigerstatue',
         heroTalent: COTC,
         coeff: {
-            damage: 3.51,
-            healing: 3.51 * 2
+            damage: 4.212,
+            healing: 4.212 * 2
         },
         school: SCHOOLS.PHYSICAL,
         category: CATEGORY.DAMAGE,
@@ -638,7 +649,8 @@ const talents = {
         id: 443110,
         icon: 'ability_monk_chargingoxwave',
         heroTalent: COTC,
-        coeff: 1.5,
+        // TODO: derive 0.81 from the Mistweaver Monk core passive -19% spell coefficient effect instead of hardcoding it
+        coeff: 1.89 * 0.81,
         targets: 5,
     },
     FLIGHT_OF_THE_RED_CRANE: {
@@ -646,7 +658,7 @@ const talents = {
         id: 443255,
         icon: 'inv_pet_cranegod',
         heroTalent: COTC,
-        coeff: 1.25 * 2, // doubling since unity within is the only accessor
+        coeff: 1.25,
         targets: 5,
     },
     STAMPEDE_OF_THE_ANCIENTS: {
@@ -703,6 +715,9 @@ const talents = {
         id: 443589,
         icon: 'ability_monk_prideofthetiger',
         heroTalent: COTC,
+        effects: {
+            effectiveness: 1,
+        }
     },
     YULONS_AVATAR: {
         name: "Yu'lon's Avatar",
