@@ -133,7 +133,7 @@ const talents = {
         name: "Celestial Harmony",
         id: 343655,
         icon: 'ability_monk_jadeserpentbreath',
-        formula: (stats) => (stats.totalHp ?? 0) * 24 / 100 * (1 + stats.versatility / 100),
+        formula: (stats) => (stats.totalHp ?? 0) * (25 * 0.81) / 100 * (1 + stats.versatility / 100),
         targets: 5,
     },
     JADE_BOND: {
@@ -321,7 +321,7 @@ const talents = {
         display: {
             name: "Chi Cocoon (Spiritfont)"
         },
-        formula: (stats) => (stats.totalHp ?? 0) * (24 * 0.30) / 100 * (1 + stats.versatility / 100), // 30% effectiveness from regular chi cocoons
+        formula: (stats) => (stats.totalHp ?? 0) * (25 * 0.81 * 0.30) / 100 * (1 + stats.versatility / 100), // 30% effectiveness from regular chi cocoons
     },
     ZEN_PULSE: {
         name: "Zen Pulse",
