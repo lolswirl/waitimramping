@@ -3,6 +3,8 @@ import spell, { CATEGORY } from '@data/spells/spell';
 import { HERO_TREES } from '@data/heroTalents';
 const MOH = HERO_TREES.MASTER_OF_HARMONY;
 const COTC = HERO_TREES.CONDUIT_OF_THE_CELESTIALS;
+const COURAGE_DAMAGE_COEFF = 4.212;
+const COURAGE_HEALING_TRANSFER = 2;
 
 const talents = {
     INVIGORATING_MISTS: {
@@ -630,8 +632,11 @@ const talents = {
         icon: 'ability_monk_summontigerstatue',
         heroTalent: COTC,
         coeff: {
-            damage: 4.212,
-            healing: 4.212 * 2
+            damage: COURAGE_DAMAGE_COEFF,
+            healing: COURAGE_DAMAGE_COEFF * COURAGE_HEALING_TRANSFER
+        },
+        effects: {
+            healingTransfer: COURAGE_HEALING_TRANSFER,
         },
         school: SCHOOLS.PHYSICAL,
         category: CATEGORY.DAMAGE,
