@@ -630,8 +630,8 @@ const talents = {
         icon: 'ability_monk_summontigerstatue',
         heroTalent: COTC,
         coeff: {
-            damage: 3.51,
-            healing: 3.51 * 2
+            damage: 4.212,
+            healing: 4.212 * 2
         },
         school: SCHOOLS.PHYSICAL,
         category: CATEGORY.DAMAGE,
