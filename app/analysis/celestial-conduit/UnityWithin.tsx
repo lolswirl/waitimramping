@@ -9,7 +9,8 @@ interface UnityWithinResult {
 }
 
 export const calculateUnityWithin = (targets: number, unityWithin: boolean): UnityWithinResult => {
-    const unityWithinMultiplier = unityWithin ? 2 : 1;
+    const unityWithinEffectiveness = TALENTS.UNITY_WITHIN.effects.effectiveness;
+    const unityWithinMultiplier = unityWithin ? unityWithinEffectiveness : 1;
 
     const sotbo = TALENTS.STRENGTH_OF_THE_BLACK_OX;
     const sotboTargetsHit = Math.min(targets, sotbo.targets);
@@ -21,7 +22,7 @@ export const calculateUnityWithin = (targets: number, unityWithin: boolean): Uni
 
     const fotrc = TALENTS.FLIGHT_OF_THE_RED_CRANE;
     const fotrcTargetsHit = Math.min(targets, fotrc.targets);
-    const fotrcHeal = fotrc.coeff * fotrcTargetsHit; // unity multi already incorporated into coeff
+    const fotrcHeal = fotrc.coeff * unityWithinEffectiveness * fotrcTargetsHit; // only accessible through unity within
 
     const totalSpCoeff = sotboAbsorb + cotwtHeal + fotrcHeal;
 

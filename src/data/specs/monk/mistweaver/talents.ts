@@ -267,6 +267,9 @@ const talents = {
         name: "Mana Tea",
         id: 115869,
         icon: 'monk_ability_cherrymanatea',
+        effects: {
+            tickRate: 0.4,
+        }
     },
     SHAOHAOS_LESSONS: {
         name: "Shaohao's Lessons",
@@ -456,6 +459,9 @@ const talents = {
         name: "Refreshment",
         id: 467270,
         icon: 'inv_misc_gem_pearl_06',
+        effects: {
+            manaTeaStacks: 3,
+        }
     },
     HEALING_ELIXIR: {
         name: "Healing Elixir",
@@ -474,6 +480,9 @@ const talents = {
         name: "Energizing Brew",
         id: 422031,
         icon: "ui_profession_herbalism",
+        effects: {
+            tickTimeReduction: 0.4,
+        }
     },
 
     // hero talents
@@ -638,7 +647,7 @@ const talents = {
         id: 443110,
         icon: 'ability_monk_chargingoxwave',
         heroTalent: COTC,
-        coeff: 1.5,
+        coeff: 1.89 * 0.81,
         targets: 5,
     },
     FLIGHT_OF_THE_RED_CRANE: {
@@ -646,7 +655,7 @@ const talents = {
         id: 443255,
         icon: 'inv_pet_cranegod',
         heroTalent: COTC,
-        coeff: 1.25 * 2, // doubling since unity within is the only accessor
+        coeff: 1.25,
         targets: 5,
     },
     STAMPEDE_OF_THE_ANCIENTS: {
@@ -703,6 +712,9 @@ const talents = {
         id: 443589,
         icon: 'ability_monk_prideofthetiger',
         heroTalent: COTC,
+        effects: {
+            effectiveness: 1,
+        }
     },
     YULONS_AVATAR: {
         name: "Yu'lon's Avatar",

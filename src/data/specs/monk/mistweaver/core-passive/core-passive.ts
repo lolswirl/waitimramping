@@ -160,6 +160,16 @@ const corePassive = {
                 effectId: 191104,
             },
             {
+                type: "Apply Aura: Add Modifier - % (Label): Modifies Spell Coefficient",
+                value: -19,
+                pvpMultiplier: 1,
+                affectedSpells: [
+                    TALENTS.CHI_COCOON.id,
+                    TALENTS.SPIRITFONT_CHI_COCOON.id,
+                    TALENTS.STRENGTH_OF_THE_BLACK_OX.id,
+                ],
+            },
+            {
                 type: "Apply Aura: Modifies Damage Done",
                 value: 90,
                 pvpMultiplier: 1,

@@ -168,6 +168,14 @@ const corePassive = {
                 ]
             },
             {
+                type: "Apply Aura: Add Modifier - Flat (Label): Modifies Effect #1's Value",
+                value: 350,
+                pvpMultiplier: 1,
+                affectedSpells: [
+                    TALENTS.MANIFESTATION.id,
+                ]
+            },
+            {
                 type: 'Apply Aura: ?? (Aura #648)',
                 value: 20,
                 pvpMultiplier: 1,
