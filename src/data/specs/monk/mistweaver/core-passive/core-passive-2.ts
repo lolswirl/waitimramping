@@ -161,7 +161,7 @@ const corePassive = {
             },
             {
                 type: "Apply Aura: Add Modifier - Flat (Label): Modifies Effect #1's Value",
-                value: -10,
+                value: 0,
                 pvpMultiplier: 1,
                 affectedSpells: [
                     TALENTS.OVERWHELMING_FORCE.id,

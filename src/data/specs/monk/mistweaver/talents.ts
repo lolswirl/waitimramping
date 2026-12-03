@@ -59,7 +59,7 @@ const talents = {
         id: 388023,
         icon: 'inv_misc_book_07',
         effects: {
-            transferRate: 0.25,
+            transferRate: 0.21,
             armorModifier: 0.7, // sad
         }
     },
@@ -87,7 +87,7 @@ const talents = {
         icon: 'monk_stance_redcrane',
         effects: {
             targetsPerSCK: 1,
-            transferRate: 2.80,
+            transferRate: 2.40,
             armorModifier: 0.7,
             tigerPalmHits: 2,
             blackoutKickHits: 2,
