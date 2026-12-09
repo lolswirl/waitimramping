@@ -9,7 +9,7 @@ interface UnityWithinResult {
 }
 
 export const calculateUnityWithin = (targets: number, unityWithin: boolean): UnityWithinResult => {
-    const unityWithinEffectiveness = 1 + TALENTS.UNITY_WITHIN.effects.effectiveness;
+    const unityWithinEffectiveness = TALENTS.UNITY_WITHIN.effects.effectiveness;
     const unityWithinMultiplier = unityWithin ? unityWithinEffectiveness : 1;
 
     const sotbo = TALENTS.STRENGTH_OF_THE_BLACK_OX;
