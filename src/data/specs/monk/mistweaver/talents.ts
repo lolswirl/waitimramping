@@ -674,6 +674,10 @@ const talents = {
         id: 450892,
         icon: 'inv_drink_25_honeytea',
         heroTalent: MOH,
+        effects: {
+            // added to the transfer of a thunder focus tea'd rising sun kick
+            tftTransferRate: 1.0,
+        }
     },
     WAY_OF_A_THOUSAND_STRIKES: {
         name: "Way of a Thousand Strikes",

@@ -205,9 +205,10 @@ export const calculateAncientTeachingsHealing = (
     damage: number,
     player: Player,
     includeJadefire: boolean = true,
-    sourceSpell?: spell
+    sourceSpell?: spell,
+    extraTransfer: number = 0
 ): number => {
-    const transfer = getCombinedTeachingsTransfer(player, includeJadefire);
+    const transfer = getCombinedTeachingsTransfer(player, includeJadefire) + extraTransfer;
     const armorModifier = sourceSpell?.school === SCHOOLS.NATURE ? 1 : getAncientTeachingsArmorModifier();
     return damage * transfer * armorModifier;
 };

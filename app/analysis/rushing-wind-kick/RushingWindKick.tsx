@@ -65,15 +65,19 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
 
   const targetValues = Array.from({ length: 5 }, (_, i) => i + 1);
 
+  // with endless draught, both lines show the thunder focus tea'd cast
+  const endlessDraught = talents.get(TALENTS.ENDLESS_DRAUGHT) === true;
+  const extraTransfer = endlessDraught ? TALENTS.ENDLESS_DRAUGHT.effects.tftTransferRate : 0;
+
   const rskBaseDamage = calculateSpellDamage(rsk, player);
-  const rskBaseHealing = calculateAncientTeachingsHealing(rskBaseDamage, player, true, rsk);
+  const rskBaseHealing = calculateAncientTeachingsHealing(rskBaseDamage, player, true, rsk, extraTransfer);
 
   const rwkBaseDamage = calculateSpellDamage(rwk, player);
   const rwkDirectHealing = calculateSpellHealing(rwk, player);
   const rwkMaxDamageTargets = rwk.effects.maxDamageTargets;
   const rwkMaxHealingTargets = rwk.targets.healing;
   const rwkDamageIncreasePerTarget = rwk.effects.damageIncrease;
-  const rwkDamageHealing = calculateAncientTeachingsHealing(rwkBaseDamage * (1 + rwkDamageIncreasePerTarget), player, false, rwk);
+  const rwkDamageHealing = calculateAncientTeachingsHealing(rwkBaseDamage * (1 + rwkDamageIncreasePerTarget), player, false, rwk, extraTransfer);
 
   let rskValues: number[] = [];
   let rwkValues: number[] = [];
@@ -129,14 +133,14 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
     labels: targetValues.map(value => `${value}`),
     datasets: [
       {
-        label: T(rsk.name),
+        label: `${T(rsk.name)}${endlessDraught ? " (TFT)" : ""}`,
         data: rskValues,
         borderColor: CHART_COLORS.gold,
         backgroundColor: `${CHART_COLORS.gold}${CHART_ALPHA.area}`,
         fill: false,
       },
       {
-        label: T(rwk.name),
+        label: `${T(rwk.name)}${endlessDraught ? " (TFT)" : ""}`,
         data: rwkValues,
         borderColor: CHART_COLORS.cyan,
         backgroundColor: `${CHART_COLORS.cyan}${CHART_ALPHA.area}`,
@@ -189,7 +193,7 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
   );
 
   const heroTalentSubset = new Map<spell, boolean>(
-    [TALENTS.YULONS_KNOWLEDGE, TALENTS.MEDITATIVE_FOCUS].map(t => [t, !!talents.get(t)])
+    [TALENTS.YULONS_KNOWLEDGE, TALENTS.MEDITATIVE_FOCUS, TALENTS.ENDLESS_DRAUGHT].map(t => [t, !!talents.get(t)])
   );
 
   const classTalentSubset: TalentMap = new Map(
