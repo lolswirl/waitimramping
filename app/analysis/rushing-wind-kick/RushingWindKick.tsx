@@ -79,51 +79,59 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
   const rwkDamageIncreasePerTarget = rwk.effects.damageIncrease;
   const rwkDamageHealing = calculateAncientTeachingsHealing(rwkBaseDamage * (1 + rwkDamageIncreasePerTarget), player, false, rwk, extraTransfer);
 
+  // overwhelming force adds 15% of rsk's damage to every target in the line, and 15% of rwk's split
+  // total once. assumed to transfer through ancient teachings like the cast it comes from
+  const overwhelmingForce = talents.get(TALENTS.OVERWHELMING_FORCE) === true
+    ? TALENTS.OVERWHELMING_FORCE.effects.percentOfDamage / 100
+    : 0;
+  const rskMultiplier = (targets: number) => 1 + overwhelmingForce * targets;
+  const rwkMultiplier = 1 + overwhelmingForce;
+
   let rskValues: number[] = [];
   let rwkValues: number[] = [];
   let yAxisLabel = "";
 
   if (calcMode === "totalHealing") {
-    rskValues = targetValues.map(targets => rskBaseHealing);
+    rskValues = targetValues.map(targets => rskBaseHealing * rskMultiplier(targets));
 
     rwkValues = targetValues.map(targets => {
       const effectiveTargets = Math.min(targets, rwkMaxHealingTargets);
       const directHealing = rwkDirectHealing * effectiveTargets;
-      return directHealing + rwkDamageHealing;
+      return directHealing + rwkDamageHealing * rwkMultiplier;
     });
 
     yAxisLabel = T("Total Healing");
   } else if (calcMode === "healingPerTarget") {
     rskValues = targetValues.map(targets => {
       const effectiveTargets = Math.min(targets, 5);
-      return rskBaseHealing / effectiveTargets;
+      return rskBaseHealing * rskMultiplier(targets) / effectiveTargets;
     });
 
     rwkValues = targetValues.map(targets => {
       const effectiveTargets = Math.min(targets, rwkMaxHealingTargets);
       const directHealing = rwkDirectHealing * effectiveTargets;
-      const totalHealing = directHealing + rwkDamageHealing;
+      const totalHealing = directHealing + rwkDamageHealing * rwkMultiplier;
       return totalHealing / targets;
     });
 
     yAxisLabel = T("Healing Per Target");
   } else if (calcMode === "damage") {
-    rskValues = targetValues.map(targets => rskBaseDamage);
+    rskValues = targetValues.map(targets => rskBaseDamage * rskMultiplier(targets));
 
     rwkValues = targetValues.map(targets => {
       const effectiveTargets = Math.min(targets, rwkMaxDamageTargets);
       const damageBonus = 1 + (rwkDamageIncreasePerTarget * effectiveTargets);
-      return rwkBaseDamage * damageBonus;
+      return rwkBaseDamage * damageBonus * rwkMultiplier;
     });
 
     yAxisLabel = T("Raw Damage");
   } else if (calcMode === "spellpower") {
-    rskValues = targetValues.map(targets => (rskBaseHealing / stats.intellect) * 100);
+    rskValues = targetValues.map(targets => (rskBaseHealing * rskMultiplier(targets) / stats.intellect) * 100);
 
     rwkValues = targetValues.map(targets => {
       const effectiveTargets = Math.min(targets, rwkMaxHealingTargets);
       const directHealing = rwkDirectHealing * effectiveTargets;
-      return ((directHealing + rwkDamageHealing) / stats.intellect) * 100;
+      return ((directHealing + rwkDamageHealing * rwkMultiplier) / stats.intellect) * 100;
     });
 
     yAxisLabel = T("Spellpower %");
@@ -193,7 +201,7 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
   );
 
   const heroTalentSubset = new Map<spell, boolean>(
-    [TALENTS.YULONS_KNOWLEDGE, TALENTS.MEDITATIVE_FOCUS, TALENTS.ENDLESS_DRAUGHT].map(t => [t, !!talents.get(t)])
+    [TALENTS.YULONS_KNOWLEDGE, TALENTS.MEDITATIVE_FOCUS, TALENTS.ENDLESS_DRAUGHT, TALENTS.OVERWHELMING_FORCE].map(t => [t, !!talents.get(t)])
   );
 
   const classTalentSubset: TalentMap = new Map(
