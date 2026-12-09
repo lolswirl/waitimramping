@@ -8,15 +8,17 @@ interface HeroTalentsCardProps {
     options: Map<spell, boolean>;
     label?: string;
     onChange: (key: spell, checked: boolean) => void;
+    notes?: Map<spell, React.ReactNode>;
 }
 
 interface HeroTreeRowProps {
     info: HeroTree;
     spells: [spell, boolean][];
     onChange: (talent: spell, checked: boolean) => void;
+    notes?: Map<spell, React.ReactNode>;
 }
 
-const HeroTreeRow: React.FC<HeroTreeRowProps> = ({ info, spells, onChange }) => (
+const HeroTreeRow: React.FC<HeroTreeRowProps> = ({ info, spells, onChange, notes }) => (
     <>
         <span style={{ ...rowLabel, paddingTop: 6 }}>
             {info.shortName}
@@ -30,13 +32,14 @@ const HeroTreeRow: React.FC<HeroTreeRowProps> = ({ info, spells, onChange }) => 
                     isChecked={isChecked}
                     onChange={onChange}
                     color={info.color}
+                    note={notes?.get(spell)}
                 />
             ))}
         </div>
     </>
 );
 
-const HeroTalentsCard: React.FC<HeroTalentsCardProps> = ({ options, label, onChange }) => {
+const HeroTalentsCard: React.FC<HeroTalentsCardProps> = ({ options, label, onChange, notes }) => {
     const trees = new Map<HeroTree, [spell, boolean][]>();
     for (const [spell, checked] of options.entries()) {
         if (!spell.heroTalent) continue;
@@ -68,6 +71,7 @@ const HeroTalentsCard: React.FC<HeroTalentsCardProps> = ({ options, label, onCha
                         info={info}
                         spells={spells}
                         onChange={handleChange}
+                        notes={notes}
                     />
                 ))}
             </Group>

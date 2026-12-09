@@ -6,6 +6,7 @@ import { Group, rowLabel as baseRowLabel, rowSep } from '@components/StatsCard/S
 import { FONT, HAIRLINE, ICON } from "@components/Theme/tokens";
 import { type TalentMap, getTalentRank } from '@data/shared/engine';
 import { motion } from "@components/Theme/motion";
+import { GlassTooltip } from '@components/Glass';
 
 export interface TalentItem {
   key: string;
@@ -28,9 +29,10 @@ export interface TalentOptionProps {
   color: string;
   joined?: 'left' | 'right';
   joinedNeighborChecked?: boolean;
+  note?: React.ReactNode;
 }
 
-export const TalentOption: React.FC<TalentOptionProps> = ({ talent, isChecked, onChange, color, joined, joinedNeighborChecked }) => {
+export const TalentOption: React.FC<TalentOptionProps> = ({ talent, isChecked, onChange, color, joined, joinedNeighborChecked, note }) => {
     // joined chips square off the side facing their choice node
     let radius = '4px';
     if (joined === 'left') {
@@ -71,9 +73,18 @@ export const TalentOption: React.FC<TalentOptionProps> = ({ talent, isChecked, o
             <Box sx={{ filter: isChecked ? "none" : "grayscale(1)", opacity: isChecked ? 1 : 0.55, display: "flex" }}>
                 <SpellButton selectedSpell={talent} size={ICON.md} />
             </Box>
-            <Box component="span" sx={{ fontSize: FONT.micro, fontWeight: 500, color: isChecked ? "text.primary" : "text.disabled" }}>
-                {talent.name}
-            </Box>
+            {note ? (
+                // on the name, since the icon already shows the wowhead tooltip
+                <GlassTooltip title={note}>
+                    <Box component="span" sx={{ fontSize: FONT.micro, fontWeight: 500, color: isChecked ? "text.primary" : "text.disabled", textDecoration: "underline dotted", textUnderlineOffset: 3 }}>
+                        {talent.name}
+                    </Box>
+                </GlassTooltip>
+            ) : (
+                <Box component="span" sx={{ fontSize: FONT.micro, fontWeight: 500, color: isChecked ? "text.primary" : "text.disabled" }}>
+                    {talent.name}
+                </Box>
+            )}
         </Box>
     );
 };

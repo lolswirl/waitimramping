@@ -40,6 +40,11 @@ const modeOptions: { value: CalcMode; label: string}[] = [
   { value: "damage", label: "Raw Damage" },
 ];
 
+const HERO_TALENT_NOTES = new Map<spell, React.ReactNode>([
+  [TALENTS.ENDLESS_DRAUGHT, "Assumes the RSK/RWK is used under Thunder Focus Tea"],
+  [TALENTS.OVERWHELMING_FORCE, "Assumes the transfer through Ancient Teachings will happen"],
+]);
+
 const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description: React.ReactNode }> = ({ title, description }) => {
   const theme = useTheme();
   const [calcMode, setCalcMode] = useState<CalcMode>("spellpower");
@@ -281,6 +286,7 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
                 <HeroTalentsCard
                   options={heroTalentSubset}
                   onChange={handleTalentChange}
+                  notes={HERO_TALENT_NOTES}
                 />
                 <TalentsCard
                   label="Class"
