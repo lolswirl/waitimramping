@@ -39,16 +39,15 @@ const tier = {
             resetChance: 0.25,
         }
     },
-    // TODO: shoulder and helm icons once known, using Zen Pulse's for now
     T37_MISTWEAVER_2SET: {
         name: "12.2 Mistweaver 2pc",
         id: 1322239,
-        icon: 'ability_monk_forcesphere',
+        icon: "8470119",
     },
     T37_MISTWEAVER_4SET: {
         name: "12.2 Mistweaver 4pc",
         id: 1322240,
-        icon: 'ability_monk_forcesphere',
+        icon: "8470117",
         effects: {
             tftCooldownReduction: 5,
         }
