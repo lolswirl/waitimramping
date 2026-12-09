@@ -316,7 +316,8 @@ const simulateWithHotJS = (
             tftNextAvailable = Math.max(time, tftNextAvailable - reduction);
         }
 
-        if (time >= tftNextAvailable && !isCurrentlyBlocked(time, allCastPeriods)) {
+        // tft is off the gcd, so it can be pressed while channeling conduit
+        if (time >= tftNextAvailable) {
             applyHotJS({
                 castStartTime: time,
                 startTime: time,
@@ -329,7 +330,9 @@ const simulateWithHotJS = (
             tftNextAvailable = time + (SPELLS.THUNDER_FOCUS_TEA.cooldown || 30);
 
             if (tierEnabled) {
-                const pulseTime = time + DEEP_CLARITY_DELAY;
+                // the vivify that consumes deep clarity has to wait for the channel to finish
+                const channel = allCastPeriods.find(cast => time >= cast.start && time < cast.end);
+                const pulseTime = (channel ? channel.end : time) + DEEP_CLARITY_DELAY;
                 const index = pendingPulses.findIndex(t => t > pulseTime);
                 pendingPulses.splice(index === -1 ? pendingPulses.length : index, 0, pulseTime);
                 deepClarityPulses++;
