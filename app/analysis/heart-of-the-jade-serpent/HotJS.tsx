@@ -20,7 +20,7 @@ import StatsCard, { Group, type StatsCardOptions } from '@components/StatsCard/S
 import TalentsCard, { TalentOption } from '@components/TalentsCard/TalentsCard';
 import SPELLS from "@data/spells";
 import type spell from '@data/spells/spell';
-import { GCD } from '@data/spells/spell';
+import { GCD, calculateGCD } from '@data/spells/spell';
 import { T } from '@util/T';
 import { pluralize } from '@util/stringManipulation';
 import TALENTS from '@data/talents';
@@ -118,6 +118,15 @@ const createAffectedAbilities = (talents: Map<spell, boolean>): AbilityCooldown[
 
 const roundTime = (time: number): number => Math.round(time * 10) / 10;
 
+// fixed seed so the server and client render the same random procs (mulberry32)
+const RNG_SEED = 1;
+const createRng = (seed: number) => () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
 const formatTime = (seconds: number): string => {
     const minutes = Math.floor(seconds / 60);
     const secs = (seconds % 60).toString().padStart(2, '0');
@@ -161,65 +170,25 @@ const generateConduitCasts = (timeRange: number, celestialConduitCastTime: numbe
     return { events, casts };
 };
 
-const generateYulonsAvatarProc = (
-    timeRange: number,
-    procsPerMinute: number = 1.5,
-    conduitEvents: HotJSEvent[]
-): HotJSEvent[] => {
-    const events: HotJSEvent[] = [];
-    const totalProcs = Math.floor((timeRange / 60) * procsPerMinute);
+const YULONS_AVATAR_PROC: spell = { ...TALENTS.YULONS_AVATAR, name: "Yu'lon's Avatar Proc" };
+// keep yu'lon's avatar procs away from the start of a conduit cast
+const YULONS_AVATAR_CONDUIT_GAP = 2;
 
-    const blockedTimes = conduitEvents.map(e => e.castStartTime);
+const isCooldownHasted = (ability: spell): boolean => ability.name === SPELLS.RISING_SUN_KICK.name;
 
-    const procTimes: number[] = [];
-    const minGapBetweenProcs = 10;
-    const minGapFromBlocked = 2;
-
-    for (let i = 0; i < totalProcs; i++) {
-        let validTime = false;
-        let attempts = 0;
-        let procTime = 0;
-
-        while (!validTime && attempts < 100) {
-            procTime = Math.random() * timeRange;
-
-            const farFromOtherProcs = procTimes.every(existingTime =>
-                Math.abs(existingTime - procTime) > minGapBetweenProcs
-            );
-
-            const notBlocked = blockedTimes.every(blockedTime =>
-                Math.abs(blockedTime - procTime) > minGapFromBlocked
-            );
-
-            validTime = farFromOtherProcs && notBlocked;
-            attempts++;
-        }
-
-        if (validTime) {
-            procTimes.push(procTime);
-            events.push({
-                castStartTime: procTime,
-                startTime: procTime,
-                duration: 4,
-                multiplier: HOTJS_MULTIPLIER,
-                source: {
-                    ...TALENTS.YULONS_AVATAR,
-                    name: "Yu'lon's Avatar Proc"
-                } as spell,
-                castTime: 0
-            });
-        }
-    }
-
-    return events.sort((a, b) => a.startTime - b.startTime);
+const nextGCDAfter = (time: number, castTime: number, hasteMultiplier: number): number => {
+    const gcd = calculateGCD((hasteMultiplier - 1) * 100);
+    return time + (castTime === 0 ? gcd : Math.max(castTime, gcd));
 };
 
 const simulateBaseline = (
     timeRange: number,
     abilities: AbilityCooldown[],
-    baselineData: BaselineData
+    baselineData: BaselineData,
+    haste: number
 ): void => {
     const baselineAbilities = abilities.map(a => ({ ...a, nextAvailable: 0 }));
+    const hasteMultiplier = 1 + haste / 100;
     let nextGCDFree = 0;
 
     for (let time = 0; time < timeRange; time += 0.1) {
@@ -234,10 +203,11 @@ const simulateBaseline = (
 
                     if (!triggersGCD || time >= nextGCDFree) {
                         if (triggersGCD) {
-                            nextGCDFree = time + (castTime === 0 ? GCD : Math.max(castTime, GCD));
+                            nextGCDFree = nextGCDAfter(time, castTime, hasteMultiplier);
                         }
 
-                        ability.nextAvailable = time + (ability.spell.cooldown || 0);
+                        const cooldown = ability.spell.cooldown || 0;
+                        ability.nextAvailable = time + (isCooldownHasted(ability.spell) ? cooldown / hasteMultiplier : cooldown);
                         baselineData[ability.spell.name].availableTimes.push(time);
 
                         if (triggersGCD) break;
@@ -252,19 +222,40 @@ interface HotJSSimulation {
     events: HotJSEvent[];
     deepClarityPulses: number;
     randomPulses: number;
+    yulonsAvatarProcs: number;
+}
+
+interface SimulationOptions {
+    timeRange: number;
+    abilities: AbilityCooldown[];
+    triggers: HotJSEvent[];
+    cdrEnabled: boolean;
+    allCastPeriods: CastPeriod[];
+    tierEnabled: boolean;
+    haste: number;
+    flowingWisdomEnabled: boolean;
+    yulonsAvatarEnabled: boolean;
+    rng: () => number;
 }
 
 const simulateWithHotJS = (
-    timeRange: number,
-    abilities: AbilityCooldown[],
-    triggers: HotJSEvent[],
+    {
+        timeRange,
+        abilities,
+        triggers,
+        cdrEnabled,
+        allCastPeriods,
+        tierEnabled,
+        haste,
+        flowingWisdomEnabled,
+        yulonsAvatarEnabled,
+        rng,
+    }: SimulationOptions,
     abilityData: SimulationData,
-    cdrEnabled: boolean,
-    allCastPeriods: CastPeriod[],
-    tierEnabled: boolean,
     randomPulseTimes: number[]
 ): HotJSSimulation => {
     const pendingTriggers = [...triggers].sort((a, b) => a.startTime - b.startTime);
+    const conduitCastStarts = allCastPeriods.map(cast => cast.start);
     const pendingPulses = [...randomPulseTimes].sort((a, b) => a - b);
     const events: HotJSEvent[] = [];
     const simAbilities = abilities.map(a => ({ ...a, nextAvailable: 0 }));
@@ -279,6 +270,7 @@ const simulateWithHotJS = (
 
     let tftNextAvailable = 0;
     let deepClarityPulses = 0;
+    let yulonsAvatarProcs = 0;
 
     let nextGCDFree = 0;
 
@@ -290,16 +282,28 @@ const simulateWithHotJS = (
             pendingTriggers.shift();
         }
 
-        let activeMultiplier = 1;
-        if (cdrEnabled) {
-            const activeBuff = events.find(event =>
-                time >= event.startTime && time < event.startTime + event.duration
-            );
+        const activeBuff = events.find(event =>
+            time >= event.startTime && time < event.startTime + event.duration
+        );
 
-            if (activeBuff) {
-                activeMultiplier = activeBuff.multiplier;
-            }
+        // flowing wisdom haste multiplies on top of base haste
+        const flowingWisdomActive = flowingWisdomEnabled && !!activeBuff;
+        const hasteMultiplier = (1 + haste / 100) * (flowingWisdomActive ? 1 + TALENTS.FLOWING_WISDOM.effects.haste : 1);
+
+        const nearConduitCast = conduitCastStarts.some(start => Math.abs(start - time) <= YULONS_AVATAR_CONDUIT_GAP);
+        if (yulonsAvatarEnabled && !nearConduitCast && rng() < YULONS_AVATAR_RPPM * hasteMultiplier / 60 * 0.1) {
+            applyHotJS({
+                castStartTime: time,
+                startTime: time,
+                duration: 4,
+                multiplier: HOTJS_MULTIPLIER,
+                source: YULONS_AVATAR_PROC,
+                castTime: 0
+            });
+            yulonsAvatarProcs++;
         }
+
+        const activeMultiplier = cdrEnabled && activeBuff ? activeBuff.multiplier : 1;
 
         if (tftNextAvailable > time && cdrEnabled) {
             const reduction = 0.1 * (activeMultiplier - 1);
@@ -333,8 +337,9 @@ const simulateWithHotJS = (
         }
 
         simAbilities.forEach(ability => {
-            if (ability.nextAvailable > time && cdrEnabled) {
-                const reduction = 0.1 * (activeMultiplier - 1);
+            const recoveryRate = activeMultiplier * (isCooldownHasted(ability.spell) ? hasteMultiplier : 1);
+            if (ability.nextAvailable > time && recoveryRate > 1) {
+                const reduction = 0.1 * (recoveryRate - 1);
                 ability.nextAvailable = Math.max(time, ability.nextAvailable - reduction);
             }
         });
@@ -349,7 +354,7 @@ const simulateWithHotJS = (
                         const castTime = ability.spell.castTime || 0;
 
                         if (triggersGCD) {
-                            nextGCDFree = time + (castTime === 0 ? GCD : Math.max(castTime, GCD));
+                            nextGCDFree = nextGCDAfter(time, castTime, hasteMultiplier);
                         }
 
                         ability.nextAvailable = time + (ability.spell.cooldown || 0);
@@ -367,29 +372,27 @@ const simulateWithHotJS = (
         }
     }
 
-    return { events, deepClarityPulses, randomPulses: randomPulseTimes.length };
+    // extensions can queue hotjs past the end of the fight, trim it off
+    const eventsInFight = events
+        .filter(event => event.startTime < timeRange)
+        .map(event => ({ ...event, duration: Math.min(event.duration, timeRange - event.startTime) }));
+
+    return { events: eventsInFight, deepClarityPulses, randomPulses: randomPulseTimes.length, yulonsAvatarProcs };
 };
 
 // random zen pulses are a fixed share of all pulses, which depends on how often tft is cast,
 // so re-run with the random count from the previous pass until it settles
-const simulateWithZenPulse = (
-    timeRange: number,
-    abilities: AbilityCooldown[],
-    triggers: HotJSEvent[],
-    cdrEnabled: boolean,
-    allCastPeriods: CastPeriod[],
-    tierEnabled: boolean
-): HotJSSimulation & { abilityData: SimulationData } => {
+const simulateWithZenPulse = (options: SimulationOptions): HotJSSimulation & { abilityData: SimulationData } => {
     let randomPulseTimes: number[] = [];
     let result!: HotJSSimulation & { abilityData: SimulationData };
 
-    for (let pass = 0; pass < (tierEnabled ? ZEN_PULSE_PASSES : 1); pass++) {
-        const { abilityData } = initializeAbilityData(abilities);
-        const sim = simulateWithHotJS(timeRange, abilities, triggers, abilityData, cdrEnabled, allCastPeriods, tierEnabled, randomPulseTimes);
+    for (let pass = 0; pass < (options.tierEnabled ? ZEN_PULSE_PASSES : 1); pass++) {
+        const { abilityData } = initializeAbilityData(options.abilities);
+        const sim = simulateWithHotJS(options, abilityData, randomPulseTimes);
         result = { ...sim, abilityData };
 
         const randomCount = Math.round(sim.deepClarityPulses * RANDOM_ZEN_PULSE_SHARE / (1 - RANDOM_ZEN_PULSE_SHARE));
-        randomPulseTimes = Array.from({ length: randomCount }, () => Math.random() * timeRange);
+        randomPulseTimes = Array.from({ length: randomCount }, () => options.rng() * options.timeRange);
     }
 
     return result;
@@ -738,6 +741,7 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
 
     const allTalents = new Map<spell, boolean>([
         [TALENTS.YULONS_AVATAR, true],
+        [TALENTS.FLOWING_WISDOM, true],
         [TALENTS.CHRYSALIS, false],
     ]);
 
@@ -751,7 +755,8 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
     const affectedAbilities = useMemo(() => createAffectedAbilities(talents), [talents]);
     const celestialConduitCastTime = SPELLS.CELESTIAL_CONDUIT.castTime;
     const yulonsAvatarEnabled = !!talents.get(TALENTS.YULONS_AVATAR);
-    const avatarProcsPerMinute = YULONS_AVATAR_RPPM * (1 + stats.haste / 100);
+    const flowingWisdomEnabled = !!talents.get(TALENTS.FLOWING_WISDOM);
+    const haste = stats.haste;
     const tierEnabled = !!tierSet.get(TIER.T37_MISTWEAVER_4SET);
 
     const simulation = useMemo(() => {
@@ -762,37 +767,36 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
             celestialConduitCastTime
         );
 
-        const yulonsAvatarProcEvents = yulonsAvatarEnabled
-            ? generateYulonsAvatarProc(timeRange, avatarProcsPerMinute, conduitEvents)
-            : [];
+        simulateBaseline(timeRange, affectedAbilities, baselineData, haste);
 
-        const allEvents = [...conduitEvents, ...yulonsAvatarProcEvents];
-        const allCastPeriods = conduitCasts;
-
-        simulateBaseline(timeRange, affectedAbilities, baselineData);
-
-        const sim = simulateWithZenPulse(
+        const sim = simulateWithZenPulse({
             timeRange,
-            affectedAbilities,
-            allEvents,
+            abilities: affectedAbilities,
+            triggers: conduitEvents,
             cdrEnabled,
-            allCastPeriods,
-            tierEnabled
-        );
+            allCastPeriods: conduitCasts,
+            tierEnabled,
+            haste,
+            flowingWisdomEnabled,
+            yulonsAvatarEnabled,
+            rng: createRng(RNG_SEED),
+        });
 
         return {
             events: sim.events,
             abilityData: sim.abilityData,
             baselineData,
             abilities: affectedAbilities,
-            zenPulses: { deepClarity: sim.deepClarityPulses, random: sim.randomPulses }
+            zenPulses: { deepClarity: sim.deepClarityPulses, random: sim.randomPulses },
+            avatarProcsPerMinute: sim.yulonsAvatarProcs / (timeRange / 60),
         };
     }, [
         timeRange,
         celestialConduitCastTime,
         cdrEnabled,
         yulonsAvatarEnabled,
-        avatarProcsPerMinute,
+        flowingWisdomEnabled,
+        haste,
         affectedAbilities,
         tierEnabled
     ]);
@@ -856,7 +860,7 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
                 abilities={affectedAbilities}
                 abilityData={simulation.abilityData}
                 baselineData={simulation.baselineData}
-                avatarProcsPerMinute={yulonsAvatarEnabled ? avatarProcsPerMinute : null}
+                avatarProcsPerMinute={yulonsAvatarEnabled ? simulation.avatarProcsPerMinute : null}
                 zenPulses={tierEnabled ? simulation.zenPulses : null}
             />
 

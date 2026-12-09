@@ -843,6 +843,9 @@ const talents = {
         id: 1262672,
         icon: 'ability_monk_flyingdragonkick',
         heroTalent: COTC,
+        effects: {
+            haste: 0.1,
+        }
     },
     CHI_JIS_SWIFTNESS: {
         name: "Chi-Ji's Swiftness",
