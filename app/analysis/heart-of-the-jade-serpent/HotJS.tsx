@@ -24,6 +24,7 @@ import { GCD } from '@data/spells/spell';
 import { T } from '@util/T';
 import { pluralize } from '@util/stringManipulation';
 import TALENTS from '@data/talents';
+import { TIER } from '@data/items/tier';
 import { CLASSES } from '@data/class';
 import { CONTENT_WIDTH, FONT, HAIRLINE, ICON } from "@components/Theme/tokens";
 import { MONO_FONT } from "@components/Theme/tokens";
@@ -31,6 +32,13 @@ import { motion } from "@components/Theme/motion";
 import { useStoredStats } from "@hooks/useStoredStats";
 
 const YULONS_AVATAR_RPPM = 1.5;
+const HOTJS_MULTIPLIER = 1.75;
+const CONDUIT_HOTJS_MULTIPLIER = 1 + (HOTJS_MULTIPLIER - 1) * TALENTS.UNITY_WITHIN.effects.effectiveness;
+// share of zen pulses from the talent itself, the rest come from deep clarity
+const RANDOM_ZEN_PULSE_SHARE = 0.3;
+// deep clarity fires off the next vivify after tft, assume one gcd later
+const DEEP_CLARITY_DELAY = GCD;
+const ZEN_PULSE_PASSES = 3;
 const TIMELINE_HEIGHT = 500;
 const MAIN_TIMELINE_Y_RATIO = 2.5;
 const CAST_PRIORITY = [
@@ -144,7 +152,7 @@ const generateConduitCasts = (timeRange: number, celestialConduitCastTime: numbe
             castStartTime: time,
             startTime: time + castTime,
             duration: 8,
-            multiplier: 2.5,
+            multiplier: CONDUIT_HOTJS_MULTIPLIER,
             source: SPELLS.CELESTIAL_CONDUIT,
             castTime: castTime
         });
@@ -193,7 +201,7 @@ const generateYulonsAvatarProc = (
                 castStartTime: procTime,
                 startTime: procTime,
                 duration: 4,
-                multiplier: 1.75,
+                multiplier: HOTJS_MULTIPLIER,
                 source: {
                     ...TALENTS.YULONS_AVATAR,
                     name: "Yu'lon's Avatar Proc"
@@ -240,32 +248,56 @@ const simulateBaseline = (
     }
 };
 
+interface HotJSSimulation {
+    events: HotJSEvent[];
+    deepClarityPulses: number;
+    randomPulses: number;
+}
+
 const simulateWithHotJS = (
     timeRange: number,
     abilities: AbilityCooldown[],
-    events: HotJSEvent[],
+    triggers: HotJSEvent[],
     abilityData: SimulationData,
     cdrEnabled: boolean,
-    allCastPeriods: CastPeriod[]
-): HotJSEvent[] => {
-    const updatedEvents = [...events];
+    allCastPeriods: CastPeriod[],
+    tierEnabled: boolean,
+    randomPulseTimes: number[]
+): HotJSSimulation => {
+    const pendingTriggers = [...triggers].sort((a, b) => a.startTime - b.startTime);
+    const pendingPulses = [...randomPulseTimes].sort((a, b) => a - b);
+    const events: HotJSEvent[] = [];
     const simAbilities = abilities.map(a => ({ ...a, nextAvailable: 0 }));
 
+    // a new hotjs proc extends the running buff instead of overlapping it
+    let hotjsEndsAt = 0;
+    const applyHotJS = (trigger: HotJSEvent) => {
+        const startTime = Math.max(trigger.startTime, hotjsEndsAt);
+        hotjsEndsAt = startTime + trigger.duration;
+        events.push({ ...trigger, startTime });
+    };
+
     let tftNextAvailable = 0;
+    let deepClarityPulses = 0;
 
     let nextGCDFree = 0;
 
     for (let time = 0; time < timeRange; time += 0.1) {
         time = roundTime(time);
 
+        while (pendingTriggers.length > 0 && pendingTriggers[0].startTime <= time) {
+            applyHotJS(pendingTriggers[0]);
+            pendingTriggers.shift();
+        }
+
         let activeMultiplier = 1;
         if (cdrEnabled) {
-            const activeBuffs = updatedEvents.filter(event =>
+            const activeBuff = events.find(event =>
                 time >= event.startTime && time < event.startTime + event.duration
             );
 
-            if (activeBuffs.length > 0) {
-                activeMultiplier = Math.max(...activeBuffs.map(buff => buff.multiplier));
+            if (activeBuff) {
+                activeMultiplier = activeBuff.multiplier;
             }
         }
 
@@ -274,17 +306,30 @@ const simulateWithHotJS = (
             tftNextAvailable = Math.max(time, tftNextAvailable - reduction);
         }
 
+        while (pendingPulses.length > 0 && pendingPulses[0] <= time) {
+            pendingPulses.shift();
+            const reduction = TIER.T37_MISTWEAVER_4SET.effects.tftCooldownReduction * activeMultiplier;
+            tftNextAvailable = Math.max(time, tftNextAvailable - reduction);
+        }
+
         if (time >= tftNextAvailable && !isCurrentlyBlocked(time, allCastPeriods)) {
-            updatedEvents.push({
+            applyHotJS({
                 castStartTime: time,
                 startTime: time,
                 duration: 8,
-                multiplier: 1.75,
+                multiplier: HOTJS_MULTIPLIER,
                 source: SPELLS.THUNDER_FOCUS_TEA,
                 castTime: 0
             });
 
             tftNextAvailable = time + (SPELLS.THUNDER_FOCUS_TEA.cooldown || 30);
+
+            if (tierEnabled) {
+                const pulseTime = time + DEEP_CLARITY_DELAY;
+                const index = pendingPulses.findIndex(t => t > pulseTime);
+                pendingPulses.splice(index === -1 ? pendingPulses.length : index, 0, pulseTime);
+                deepClarityPulses++;
+            }
         }
 
         simAbilities.forEach(ability => {
@@ -322,7 +367,32 @@ const simulateWithHotJS = (
         }
     }
 
-    return updatedEvents;
+    return { events, deepClarityPulses, randomPulses: randomPulseTimes.length };
+};
+
+// random zen pulses are a fixed share of all pulses, which depends on how often tft is cast,
+// so re-run with the random count from the previous pass until it settles
+const simulateWithZenPulse = (
+    timeRange: number,
+    abilities: AbilityCooldown[],
+    triggers: HotJSEvent[],
+    cdrEnabled: boolean,
+    allCastPeriods: CastPeriod[],
+    tierEnabled: boolean
+): HotJSSimulation & { abilityData: SimulationData } => {
+    let randomPulseTimes: number[] = [];
+    let result!: HotJSSimulation & { abilityData: SimulationData };
+
+    for (let pass = 0; pass < (tierEnabled ? ZEN_PULSE_PASSES : 1); pass++) {
+        const { abilityData } = initializeAbilityData(abilities);
+        const sim = simulateWithHotJS(timeRange, abilities, triggers, abilityData, cdrEnabled, allCastPeriods, tierEnabled, randomPulseTimes);
+        result = { ...sim, abilityData };
+
+        const randomCount = Math.round(sim.deepClarityPulses * RANDOM_ZEN_PULSE_SHARE / (1 - RANDOM_ZEN_PULSE_SHARE));
+        randomPulseTimes = Array.from({ length: randomCount }, () => Math.random() * timeRange);
+    }
+
+    return result;
 };
 
 const MAX_MINUTES = 10;
@@ -377,7 +447,8 @@ const Results: React.FC<{
     abilityData: SimulationData;
     baselineData: BaselineData;
     avatarProcsPerMinute: number | null;
-}> = ({ events, timeRange, abilities, abilityData, baselineData, avatarProcsPerMinute }) => {
+    zenPulses: { deepClarity: number; random: number } | null;
+}> = ({ events, timeRange, abilities, abilityData, baselineData, avatarProcsPerMinute, zenPulses }) => {
     const uptime = events.reduce((sum, event) => sum + event.duration, 0);
 
     return (
@@ -447,6 +518,12 @@ const Results: React.FC<{
                 <SummaryPair label={T("uptime")} value={`${((uptime / timeRange) * 100).toFixed(1)}% (${uptime.toFixed(1)}s)`} />
                 {avatarProcsPerMinute !== null && (
                     <SummaryPair label={T("Yu'lon's Avatar ppm")} value={avatarProcsPerMinute.toFixed(2)} />
+                )}
+                {zenPulses !== null && (
+                    <SummaryPair
+                        label={T("Zen Pulse")}
+                        value={`${zenPulses.deepClarity + zenPulses.random} (${zenPulses.deepClarity} ${T("Deep Clarity")}, ${zenPulses.random} ${T("random")})`}
+                    />
                 )}
             </Box>
         </Card>
@@ -536,7 +613,7 @@ const TimelineView: React.FC<{
                                         width: hotjsDurationWidth,
                                         top: 0,
                                         height: '100%',
-                                        backgroundColor: event.multiplier === 2.5 ? '#22c55e' : '#86efac',
+                                        backgroundColor: event.multiplier > HOTJS_MULTIPLIER ? '#22c55e' : '#86efac',
                                         opacity: 0.15,
                                         zIndex: 0,
                                     }} />
@@ -566,7 +643,7 @@ const TimelineView: React.FC<{
                                     <GlassTooltip title={
                                         <div style={{ textAlign: 'center' }}>
                                             Heart of the Jade Serpent active: {event.startTime.toFixed(1)}s - {(event.startTime + event.duration).toFixed(1)}s<br />
-                                            ({event.multiplier === 2.5 ? '150%' : '75%'} Cooldown Reduction)
+                                            ({Math.round((event.multiplier - 1) * 100)}% Cooldown Reduction)
                                         </div>
                                     }>
                                         <Box sx={{
@@ -575,7 +652,7 @@ const TimelineView: React.FC<{
                                             width: hotjsDurationWidth,
                                             top: mainTimelineY - 55 - yOffset,
                                             height: 10,
-                                            backgroundColor: event.multiplier === 2.5 ? '#22c55e' : '#86efac',
+                                            backgroundColor: event.multiplier > HOTJS_MULTIPLIER ? '#22c55e' : '#86efac',
                                             borderRadius: 1,
                                             opacity: 0.8,
                                             zIndex: 2,
@@ -665,6 +742,7 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
     ]);
 
     const [talents, setTalents] = useState(allTalents);
+    const [tierSet, setTierSet] = useState(new Map<spell, boolean>([[TIER.T37_MISTWEAVER_4SET, true]]));
 
     const handleTalentChange = (talent: spell, checked: boolean) => {
         setTalents(prev => new Map(prev).set(talent, checked));
@@ -674,9 +752,10 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
     const celestialConduitCastTime = SPELLS.CELESTIAL_CONDUIT.castTime;
     const yulonsAvatarEnabled = !!talents.get(TALENTS.YULONS_AVATAR);
     const avatarProcsPerMinute = YULONS_AVATAR_RPPM * (1 + stats.haste / 100);
+    const tierEnabled = !!tierSet.get(TIER.T37_MISTWEAVER_4SET);
 
     const simulation = useMemo(() => {
-        const { abilityData, baselineData } = initializeAbilityData(affectedAbilities);
+        const { baselineData } = initializeAbilityData(affectedAbilities);
 
         const { events: conduitEvents, casts: conduitCasts } = generateConduitCasts(
             timeRange,
@@ -692,20 +771,21 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
 
         simulateBaseline(timeRange, affectedAbilities, baselineData);
 
-        const finalEvents = simulateWithHotJS(
+        const sim = simulateWithZenPulse(
             timeRange,
             affectedAbilities,
             allEvents,
-            abilityData,
             cdrEnabled,
-            allCastPeriods
+            allCastPeriods,
+            tierEnabled
         );
 
         return {
-            events: finalEvents,
-            abilityData,
+            events: sim.events,
+            abilityData: sim.abilityData,
             baselineData,
-            abilities: affectedAbilities
+            abilities: affectedAbilities,
+            zenPulses: { deepClarity: sim.deepClarityPulses, random: sim.randomPulses }
         };
     }, [
         timeRange,
@@ -713,7 +793,8 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
         cdrEnabled,
         yulonsAvatarEnabled,
         avatarProcsPerMinute,
-        affectedAbilities
+        affectedAbilities,
+        tierEnabled
     ]);
 
     return (
@@ -733,7 +814,7 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
                     {
                         key: "talents",
                         title: "talents",
-                        summary: `${[...talents.values()].filter(Boolean).length} active`,
+                        summary: `${[...talents.values(), ...tierSet.values()].filter(Boolean).length} active`,
                         defaultOpen: true,
                         content: (
                             <Group>
@@ -742,6 +823,12 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
                                     options={talents}
                                     color={mistweaver.color}
                                     onChange={handleTalentChange}
+                                />
+                                <TalentsCard
+                                    label="Tier"
+                                    options={tierSet}
+                                    color={mistweaver.color}
+                                    onChange={(t, c) => setTierSet(prev => new Map(prev).set(t, c))}
                                 />
                             </Group>
                         ),
@@ -770,6 +857,7 @@ const HotJS: React.FC<{ title: React.ReactNode; description: React.ReactNode }> 
                 abilityData={simulation.abilityData}
                 baselineData={simulation.baselineData}
                 avatarProcsPerMinute={yulonsAvatarEnabled ? avatarProcsPerMinute : null}
+                zenPulses={tierEnabled ? simulation.zenPulses : null}
             />
 
             <TimelineView
