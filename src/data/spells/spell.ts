@@ -1,4 +1,4 @@
-import { SCHOOLS } from "@data/shared/schools";
+import type { SCHOOLS } from "@data/shared/schools";
 import type { HeroTree } from "@data/heroTalents";
 import type { Stats } from "@data/shared/stats";
 
@@ -6,8 +6,10 @@ export const CATEGORY = {
     DAMAGE: "Damage",
     HEALING: "Healing",
     COOLDOWN: "Cooldown",
-    OTHER: "Other",
     UTILITY: "Utility",
+    DEFENSIVE: "Defensive",
+    OTHER: "Other",
+    PASSIVE: "Passive",
 } as const;
 
 export type SpellCategory = typeof CATEGORY[keyof typeof CATEGORY];

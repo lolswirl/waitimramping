@@ -1,11 +1,12 @@
 "use client";
-import React, { useMemo } from "react";
+import type React from "react";
+import { useMemo } from "react";
 import { Box, Card, Typography, Tab, Tabs, Table, TableBody, TableCell, TableContainer, TableHead, TableRow } from "@mui/material";
 import SpellButton from "@components/SpellButtons/SpellButton";
 import SwirlChip from "@components/SwirlChip/SwirlChip";
 import { formatNumber, formatPercent } from "@util/stringManipulation";
-import { type Player } from "@data/specs/monk/mistweaver/calcs";
-import { type RotationConfig } from "./types";
+import type { Player } from "@data/specs/monk/mistweaver/calcs";
+import type { RotationConfig } from "./types";
 import { CONTENT_WIDTH, FONT, ICON } from "@components/Theme/tokens";
 
 type Props = {
@@ -18,6 +19,7 @@ type Props = {
 };
 
 const HeatmapCard: React.FC<Props> = ({ rotationConfigs, player, rerollKey, showAsHealing, activeTab, onTabChange }) => {
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rerollKey forces a fresh random roll
   const heatmapRows = useMemo(() => {
     const time = 500;
     return [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(targets => ({
@@ -31,7 +33,6 @@ const HeatmapCard: React.FC<Props> = ({ rotationConfigs, player, rerollKey, show
         return result.points.length > 0 ? result.points[result.points.length - 1].damage / time : 0;
       }),
     }));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [rerollKey, player, rotationConfigs]);
 
   const renderHeatmapTable = (type: 'DPS' | 'HPS', asHealing: boolean) => {
@@ -48,11 +49,11 @@ const HeatmapCard: React.FC<Props> = ({ rotationConfigs, player, rerollKey, show
         <Table size="small">
           <TableHead>
             <TableRow>
-              <TableCell align="center" sx={{ fontWeight: 'bold', border: 0, py: 1, px: 1.5, width: 60 }}>
+              <TableCell align="center" sx={{ fontWeight: 'bold', py: 1, px: 1.5, width: 60 }}>
                 <Typography variant="caption" fontWeight="bold">Targets</Typography>
               </TableCell>
               {rotationConfigs.map(config => (
-                <TableCell key={config.dataKey} align="center" sx={{ border: 0, py: 1, px: 1, width: 120, minWidth: 120 }}>
+                <TableCell key={config.dataKey} align="center" sx={{ py: 1, px: 1, width: 120, minWidth: 120 }}>
                   <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 0.5 }}>
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                       {config.spells.map((spell, idx) => (
@@ -74,7 +75,7 @@ const HeatmapCard: React.FC<Props> = ({ rotationConfigs, player, rerollKey, show
               const range = max - min || 1;
               return (
                 <TableRow key={targets}>
-                  <TableCell align="center" sx={{ border: 0, py: 1.25, px: 1.5 }}>
+                  <TableCell align="center" sx={{ py: 1, px: 1.5 }}>
                     <Typography variant="body2" fontWeight="bold">{targets}</Typography>
                   </TableCell>
                   {values.map((value, idx) => {
@@ -84,8 +85,7 @@ const HeatmapCard: React.FC<Props> = ({ rotationConfigs, player, rerollKey, show
                     const b = Math.round(68 + t * (128 - 68));
                     return (
                       <TableCell key={rotationConfigs[idx].dataKey} align="center" sx={{
-                        border: 0,
-                        py: 1.25,
+                        py: 1,
                         px: 1,
                         backgroundColor: `rgba(${r}, ${g}, ${b}, 0.18)`,
                       }}>

@@ -12,6 +12,8 @@ import MistyCoalescence from "./analysis/misty-coalescence/MistyCoalescence";
 import AbsorbVsDRCompare from "./analysis/external-comparison/AbsorbVsDRCompare";
 import WhenDoIRamp from "./when-do-i-ramp/WhenDoIRamp";
 import Timeline from "./timeline/Timeline";
+import Interactions from "./analysis/interactions/Interactions"
+import StatConverter from "./analysis/stat-converter/StatConverter";
 import SPELLS from "@data/spells";
 import SpellLink from "@components/SpellLink";
 import TALENTS from "@data/talents";
@@ -28,9 +30,9 @@ export interface AnalysisPage {
   component: React.ComponentType<{ title: React.ReactNode; description: React.ReactNode }>;
 }
 
-export const externalComparison = { 
-  label: "Absorb vs. Damage Reduction", 
-  path: "/analysis/external-comparison", 
+export const externalComparison = {
+  label: "Absorb vs. Damage Reduction",
+  path: "/analysis/external-comparison",
   preview: "/previews/external-comparison.png",
   description: "Compare the effectiveness of Damage Reduction to find how damage can scale past Absorbs",
   tags: ["Damage Reduction"],
@@ -39,19 +41,19 @@ export const externalComparison = {
 };
 
 
-export const mwDamage = { 
-  label: "Mistweaver Damage Comparison", 
-  path: "/analysis/mw-damage", 
+export const mwDamage = {
+  label: "Mistweaver Damage Comparison",
+  path: "/analysis/mw-damage",
   preview: "/previews/mw-damage.png",
-  description: "Evaluate formulated damage output of various Mistweaver rotations",
+  description: "Evaluate formulated damage output of Mistweaver rotations",
   tags: ["Rotation", "Damage"],
   createdDate: date(2025, 3, 26),
   component: DamageComparison
 };
 
-export const harmonicSurge = { 
-  label: <SpellLink spell={TALENTS.HARMONIC_SURGE}/>, 
-  path: "/analysis/harmonic-surge", 
+export const harmonicSurge = {
+  label: <SpellLink spell={TALENTS.HARMONIC_SURGE}/>,
+  path: "/analysis/harmonic-surge",
   preview: "/previews/harmonic-surge.png",
   description: <>
     Analyze <SpellLink spell={TALENTS.HARMONIC_SURGE}/>'s spellpower output compared to the other <SpellLink spell={TALENTS.ANCIENT_TEACHINGS}/> abilities
@@ -61,14 +63,14 @@ export const harmonicSurge = {
   component: HarmonicSurge
 };
 
-export const risingSunKickResets = { 
+export const risingSunKickResets = {
   label: <>
     <SpellLink spell={SPELLS.RISING_SUN_KICK}/> Resets
-  </>, 
-  path: "/analysis/rising-sun-kick-resets", 
+  </>,
+  path: "/analysis/rising-sun-kick-resets",
   preview: "/previews/rising-sun-kick-resets.png",
   description: <>
-    Find the probabilities of <SpellLink spell={SPELLS.RISING_SUN_KICK}/> resets based on various input rotations
+    Find the probabilities of <SpellLink spell={SPELLS.RISING_SUN_KICK}/> resets based on input rotations
   </>,
   tags: ["Probability", "Monk", "Rotation"],
   createdDate: date(2025, 7, 10),
@@ -82,7 +84,7 @@ export const chiJi = {
   path: "/analysis/chi-ji",
   preview: "/previews/chi-ji.png",
   description: <>
-    Simulate the theoretical HPS of various rotations done inside of <SpellLink spell={SPELLS.CHI_JI}/>
+    Simulate the theoretical HPS of rotations inside <SpellLink spell={SPELLS.CHI_JI}/>
   </>,
   tags: ["Healing", "Monk", "Rotation"],
   createdDate: date(2025, 7, 12),
@@ -94,7 +96,7 @@ export const heartOfTheJadeSerpent = {
   path: "/analysis/heart-of-the-jade-serpent",
   preview: "/previews/heart-of-the-jade-serpent.png",
   description: <>
-    Analyze the effects of <SpellLink spell={TALENTS.HEART_OF_THE_JADE_SERPENT}/>'s increased cooldown recovery rate to find how many extra casts are received during a fight
+    Analyze the effects of <SpellLink spell={TALENTS.HEART_OF_THE_JADE_SERPENT}/>'s increased cooldown recovery rate to find how many extra casts you get during a fight
   </>,
   tags: ["Monk"],
   createdDate: date(2025, 8, 1),
@@ -120,7 +122,7 @@ export const mistyCoalescence = {
   path: "/analysis/misty-coalescence",
   preview: "/previews/misty-coalescence.png",
   description: <>
-    Visually graph <SpellLink spell={SPELLS.RENEWING_MIST}/>'s healing increase based on group size with <SpellLink spell={TALENTS.MISTY_COALESCENCE}/>
+    Graph <SpellLink spell={SPELLS.RENEWING_MIST}/>'s healing increase based on group size with <SpellLink spell={TALENTS.MISTY_COALESCENCE}/>
   </>,
   tags: ["Healing", "Monk"],
   createdDate: date(2026, 1, 25),
@@ -134,7 +136,7 @@ export const jadefireTeachingsRwk = {
   path: "/analysis/rushing-wind-kick",
   preview: "/previews/jft-rwk.png",
   description: <>
-    Comparison of <SpellLink spell={SPELLS.RISING_SUN_KICK}/> (<SpellLink spell={TALENTS.JADEFIRE_TEACHINGS}/>) and <SpellLink spell={TALENTS.RUSHING_WIND_KICK}/> damage and healing output
+    Compare <SpellLink spell={SPELLS.RISING_SUN_KICK}/> (<SpellLink spell={TALENTS.JADEFIRE_TEACHINGS}/>) and <SpellLink spell={TALENTS.RUSHING_WIND_KICK}/> damage and healing output
   </>,
   tags: ["Healing", "Monk"],
   createdDate: date(2026, 2, 15),
@@ -148,7 +150,7 @@ export const sheilunVsDocj = {
   path: "/analysis/sheilun-vs-docj",
   preview: "/previews/sg-docj.png",
   description: <>
-    Comparing the healing output of <SpellLink spell={SPELLS.SHEILUNS_GIFT}/> main target to a <SpellLink spell={TALENTS.DANCE_OF_CHI_JI}/> proc (1 Friendly Only)
+    Compare the healing output of <SpellLink spell={SPELLS.SHEILUNS_GIFT}/> main target to a <SpellLink spell={TALENTS.DANCE_OF_CHI_JI}/> proc (1 Friendly Only)
   </>,
   tags: ["Healing", "Monk"],
   createdDate: date(2026, 4, 15),
@@ -162,7 +164,7 @@ export const sheilunsGiftBreakdown = {
   path: "/analysis/sheiluns-gift-breakdown",
   preview: "/previews/sg-breakdown.png",
   description: <>
-    Detailed breakdown of <SpellLink spell={SPELLS.SHEILUNS_GIFT}/>'s healing distribution
+    Break down <SpellLink spell={SPELLS.SHEILUNS_GIFT}/>'s healing distribution
   </>,
   tags: ["Healing", "Monk"],
   createdDate: date(2026, 4, 22),
@@ -173,7 +175,7 @@ export const whenDoIRamp = {
   label: "When Do I Ramp?",
   path: "/when-do-i-ramp",
   preview: "/previews/when-do-i-ramp.png",
-  description: "Calculate ramp timings for spell cast efficiency and planning",
+  description: "Calculate when to start your ramp before a mechanic",
   tags: ["Healing", "Damage", "Rotation"],
   createdDate: date(2025, 2, 28),
   component: WhenDoIRamp
@@ -199,19 +201,41 @@ export const spellReference = {
   component: SpellReference,
 };
 
+export const interactions = {
+    label: "Interactions",
+    path: "/analysis/interactions",
+    preview: "/previews/interactions.png",
+    description: "Flowchart of spell and talent interactions",
+    tags: [],
+    createdDate: date(2026, 10, 25),
+    component: Interactions,
+}
+
+export const statConverter = {
+    label: "Stat Converter",
+    path: "/analysis/stat-converter",
+    preview: "/previews/stat-converter.png",
+    description: "Convert stat rating to percent and back, with diminishing returns",
+    tags: [],
+    createdDate: date(2026, 11, 4),
+    component: StatConverter,
+}
+
 export const analysisPages: AnalysisPage[] = [
-  spellReference,
-  externalComparison,
-  mwDamage,
-  harmonicSurge,
-  risingSunKickResets,
-  chiJi,
-  heartOfTheJadeSerpent,
-  celestialConduit,
-  mistyCoalescence,
-  jadefireTeachingsRwk,
-  sheilunVsDocj,
-  sheilunsGiftBreakdown,
-  whenDoIRamp,
-  spellTimeline,
+    spellReference,
+    externalComparison,
+    mwDamage,
+    harmonicSurge,
+    risingSunKickResets,
+    chiJi,
+    heartOfTheJadeSerpent,
+    celestialConduit,
+    mistyCoalescence,
+    jadefireTeachingsRwk,
+    sheilunVsDocj,
+    sheilunsGiftBreakdown,
+    whenDoIRamp,
+    spellTimeline,
+    interactions,
+    statConverter
 ];

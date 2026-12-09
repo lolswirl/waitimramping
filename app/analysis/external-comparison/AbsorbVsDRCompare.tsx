@@ -1,5 +1,6 @@
 ﻿"use client";
-import React, { useState, useEffect, useMemo } from "react";
+import type React from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Line } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from "chart.js";
 import { TextField, Box, Container, Typography, useTheme } from "@mui/material";
@@ -8,6 +9,7 @@ import PageHeader from "@components/PageHeader/PageHeader";
 
 import { T } from "@util/T";
 import { formatNumber } from "@util/stringManipulation";
+import { CHART_ALPHA, CHART_COLORS } from "@components/Theme/tokens";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -34,7 +36,7 @@ const AbsorbVsDRCompare: React.FC<{ title: React.ReactNode; description: React.R
   useEffect(() => {
     let intersectX: number | null = null;
     let intersectY: number | null = null;
-  
+
     for (let i = 0; i < damageValues.length; i++) {
       if (reductionDamageIntake[i] < absorbDamageIntake[i]) {
         intersectX = damageValues[i];
@@ -42,12 +44,12 @@ const AbsorbVsDRCompare: React.FC<{ title: React.ReactNode; description: React.R
         break;
       }
     }
-  
+
     setIntersectionPoint({
       x: intersectX,
       y: intersectY,
     });
-  }, [absorbValue, damageReduction, damageValues, absorbDamageIntake, reductionDamageIntake]);
+  }, [damageValues, absorbDamageIntake, reductionDamageIntake]);
 
 
   const chartData = useMemo(() => ({
@@ -56,22 +58,22 @@ const AbsorbVsDRCompare: React.FC<{ title: React.ReactNode; description: React.R
       {
         label: T(`${formatNumber(absorbValue)} Absorb`),
         data: absorbDamageIntake,
-        borderColor: "rgba(255, 99, 132, 0.6)",
-        backgroundColor: "rgba(255, 99, 132, 0.2)",
+        borderColor: `${CHART_COLORS.pink}${CHART_ALPHA.line}`,
+        backgroundColor: `${CHART_COLORS.pink}${CHART_ALPHA.area}`,
         fill: true,
       },
       {
         label: T(`${formatNumber(damageReduction, 1)}% damage reduction`),
         data: reductionDamageIntake,
-        borderColor: "rgba(53, 162, 235, 0.6)",
-        backgroundColor: "rgba(53, 162, 235, 0.2)",
+        borderColor: `${CHART_COLORS.cyan}${CHART_ALPHA.line}`,
+        backgroundColor: `${CHART_COLORS.cyan}${CHART_ALPHA.area}`,
         fill: true,
       },
       {
         label: T("No mitigation"),
         data: damageValues,
-        borderColor: "rgba(75, 192, 192, 0.6)",
-        backgroundColor: "rgba(75, 192, 192, 0.2)",
+        borderColor: `${CHART_COLORS.green}${CHART_ALPHA.line}`,
+        backgroundColor: `${CHART_COLORS.green}${CHART_ALPHA.area}`,
         fill: false,
         borderDash: [5, 5],
       },
@@ -79,7 +81,7 @@ const AbsorbVsDRCompare: React.FC<{ title: React.ReactNode; description: React.R
   }), [absorbValue, damageReduction, absorbDamageIntake, reductionDamageIntake, damageValues]);
 
   return (
-    <Container sx={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "center" }}>
+    <Container sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center" }}>
       <PageHeader
         title={title}
         subtitle={description}
@@ -138,9 +140,9 @@ const AbsorbVsDRCompare: React.FC<{ title: React.ReactNode; description: React.R
 
       {intersectionPoint.x !== null && intersectionPoint.y !== null && (
         <Typography variant="body1">
-          
+
             Damage Reduction becomes better than Absorb at {formatNumber(intersectionPoint.x)} damage ({formatNumber(intersectionPoint.y)} damage intake).
-          
+
         </Typography>
       )}
     </Container>
@@ -148,4 +150,3 @@ const AbsorbVsDRCompare: React.FC<{ title: React.ReactNode; description: React.R
 };
 
 export default AbsorbVsDRCompare;
-

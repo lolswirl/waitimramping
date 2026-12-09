@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import EmpowerLevelDialog from "@components/EmpowerLevel/EmpowerLevelDialog";
 import type SPELL from "@data/spells/spell";
 import { type SpellCategory, CATEGORY } from "@data/spells/spell";
-import { specialization } from "@data/class";
+import type { specialization } from "@data/class";
 import SpellButton from "@components/SpellButtons/SpellButton";
 import { GlassTooltip } from "@components/Glass/Tooltip/GlassTooltip";
 import { FONT, ICON } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
 
 interface SpellButtonsProps {
     selectedSpec?: specialization;
@@ -45,6 +46,7 @@ const SpellButtons: React.FC<SpellButtonsProps> = ({
     if (spellList.length === 0) return null;
 
     const groups = Object.values(CATEGORY)
+        .filter((key) => key !== CATEGORY.PASSIVE)
         .map((key) => ({
             label: key.charAt(0).toUpperCase() + key.slice(1),
             spells: spellList.filter((s) => categorize(s) === key),
@@ -64,7 +66,7 @@ const SpellButtons: React.FC<SpellButtonsProps> = ({
     };
 
     const handleSpellClick = (spell: SPELL, empowerLevel: number = 0) => {
-        if (spell.hasOwnProperty("empowerLevel")) {
+        if (Object.hasOwn(spell, "empowerLevel")) {
             setSelectedSpell(spell);
             setDialogOpen(true);
         } else {
@@ -84,12 +86,12 @@ const SpellButtons: React.FC<SpellButtonsProps> = ({
 
     return (
         <div>
-            <div style={{ display: "grid", gridTemplateColumns: "max-content 1px auto", gap: "6px 10px", alignItems: "start" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "max-content 1px auto", gap: "4px 8px", alignItems: "start" }}>
                 {groups.map(({ label, spells }) => (
                     <React.Fragment key={label}>
                         <span style={rowLabel}>{label}</span>
                         {rowSep}
-                        <div style={{ display: "flex", gap: 5, flexWrap: "wrap", alignItems: "center" }}>
+                        <div style={{ display: "flex", gap: 4, flexWrap: "wrap", alignItems: "center" }}>
                             {spells.map((spell) => (
                                 <SpellButton key={spell.id} selectedSpell={spell} action={handleSpellClick} />
                             ))}
@@ -125,7 +127,7 @@ const SpellButtons: React.FC<SpellButtonsProps> = ({
                                             borderRadius: 4,
                                             border: "1px solid rgba(255,255,255,0.12)",
                                             opacity: 0.55,
-                                            transition: "all 0.15s",
+                                            transition: motion("all"),
                                             whiteSpace: "nowrap",
                                         }}
                                     >

@@ -1,8 +1,8 @@
 import { useMemo, useState, useEffect } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Bug, STATUS, SEVERITY, getBuildSortValue } from "@data/bugs";
-import { Tags } from "@data/shared/tags";
-import { specialization } from "@data/class";
+import { type Bug, STATUS, SEVERITY, getBuildSortValue } from "@data/bugs";
+import type { Tags } from "@data/shared/tags";
+import type { specialization } from "@data/class";
 import { extractTextFromReactNode } from "@util/extractTextFromReactNode";
 
 export const useBugFilters = (bugs: Bug[], selectedSpec: specialization) => {
@@ -36,7 +36,7 @@ export const useBugFilters = (bugs: Bug[], selectedSpec: specialization) => {
 
         if (updates.status && updates.status !== STATUS.OPEN) {
             params.set('status', updates.status);
-        } else if (updates.hasOwnProperty('status')) {
+        } else if (Object.hasOwn(updates, 'status')) {
             params.delete('status');
         }
 
@@ -58,6 +58,7 @@ export const useBugFilters = (bugs: Bug[], selectedSpec: specialization) => {
         updateURL({ search });
     };
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: sync from the url only when it changes, since local state would undo typing before the url catches up
     useEffect(() => {
         const urlSearch = searchParams.get('search') || "";
         const urlSeverity = searchParams.get('severity') || "All";

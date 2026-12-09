@@ -12,12 +12,15 @@ import StatsCard from '@components/StatsCard/StatsCard';
 import ConfigPanel from '@components/ConfigPanel/ConfigPanel';
 import { CONTENT_WIDTH, FONT, HAIRLINE, RADIUS } from '@components/Theme/tokens';
 
-import { CLASSES, specialization, getSpecializationByKey } from '@data/class';
-import spell from '@data/spells/spell';
+import { CLASSES, type specialization, getSpecializationByKey } from '@data/class';
+import type spell from '@data/spells/spell';
 import { getSpellById } from '@data/spells';
 
 import { useSpec } from '@context/SpecContext';
 import { encodeShare, decodeShare } from '@util/rotationShare';
+import { MONO_FONT } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
+import { useStoredStats } from "@hooks/useStoredStats";
 
 const RampAnswer: React.FC<{ seconds: number; accent: string }> = ({ seconds, accent }) => {
     const hasAnswer = seconds > 0;
@@ -31,14 +34,14 @@ const RampAnswer: React.FC<{ seconds: number; accent: string }> = ({ seconds, ac
             borderRadius: `${RADIUS.card}px`,
             border: hasAnswer ? `1px solid ${accent}55` : `1px dashed ${HAIRLINE}`,
             backgroundColor: hasAnswer ? `${accent}0d` : 'transparent',
-            transition: 'border-color 0.2s ease, background-color 0.2s ease',
+            transition: motion("border-color", "background-color"),
         }}>
             <Box sx={{ display: 'flex', alignItems: 'baseline', justifyContent: 'center', gap: 0.25, my: 0.25 }}>
                 <Typography sx={{
                     fontSize: FONT.display,
                     fontWeight: 700,
                     lineHeight: 1.1,
-                    fontFamily: 'monospace',
+                    fontFamily: MONO_FONT,
                     color: hasAnswer ? accent : 'text.disabled',
                 }}>
                     {hasAnswer ? Math.ceil(seconds) : '—'}
@@ -59,6 +62,7 @@ const WhenDoIRamp: React.FC<{ title: React.ReactNode; description: React.ReactNo
     const [lockedSpecName, setLockedSpecName] = useState<string | null>(null);
     const [spellList, setSpellList] = useState<spell[]>([]);
     const [haste, setHaste] = useState<number | "">(30);
+    const statsReady = useStoredStats(undefined, ["haste"], restored => restored.haste !== undefined && setHaste(restored.haste));
     const [totalCastTime, setTotalCastTime] = useState(0);
     const skipUrlSync = useRef(false);
 
@@ -79,7 +83,7 @@ const WhenDoIRamp: React.FC<{ title: React.ReactNode; description: React.ReactNo
         setSpec(linkedSpec);
         setLockedSpecName(linkedSpec.name);
         setSpellList(hydratedSpells);
-    }, []);
+    }, [setSpec]);
 
     useEffect(() => {
         if (skipUrlSync.current) {
@@ -94,7 +98,7 @@ const WhenDoIRamp: React.FC<{ title: React.ReactNode; description: React.ReactNo
         }
         const next = params.toString() ? `?${params.toString()}` : window.location.pathname;
         window.history.replaceState(null, '', next);
-    }, [spellList]); // eslint-disable-line react-hooks/exhaustive-deps
+    }, [spellList, spec.key]);
 
     const handleSpecChange = (newSpec: specialization) => {
         if (spellList.length === 0) {
@@ -115,7 +119,7 @@ const WhenDoIRamp: React.FC<{ title: React.ReactNode; description: React.ReactNo
             {
                 ...spell,
                 uuid: uuidv4(),
-                ...(spell.hasOwnProperty("empowerLevel") ? { empowerLevel } : {}),
+                ...(Object.hasOwn(spell, "empowerLevel") ? { empowerLevel } : {}),
             },
         ]);
     };
@@ -132,7 +136,7 @@ const WhenDoIRamp: React.FC<{ title: React.ReactNode; description: React.ReactNo
     };
 
     return (
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "10px" }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
             <PageHeader title={title} subtitle={description} />
 
             <Box sx={{ maxWidth: CONTENT_WIDTH.narrow, width: { xs: "90%", sm: "90%", md: "100%" }, mx: "auto" }}>
@@ -143,10 +147,12 @@ const WhenDoIRamp: React.FC<{ title: React.ReactNode; description: React.ReactNo
                         {
                             key: "stats",
                             title: "stats",
-                            summary: `${haste === "" ? 0 : haste}% haste`,
+                            summary: statsReady ? `${haste === "" ? 0 : haste}% haste` : "",
                             content: (
                                 <StatsCard
+                                    loading={!statsReady}
                                     fields={["haste"]}
+                                    defaults={{ haste: 30 }}
                                     options={{ intellect: 0, mastery: 0, crit: 0, versatility: 0, haste: haste === "" ? 0 : haste }}
                                     onOptionsChange={(updater: any) => {
                                         const prev = { intellect: 0, mastery: 0, crit: 0, versatility: 0, haste: haste === "" ? 0 : haste };

@@ -1,9 +1,8 @@
 import React from 'react';
-import spell from '@data/spells/spell';
-import { HeroTree } from '@data/heroTalents';
+import type spell from '@data/spells/spell';
+import type { HeroTree } from '@data/heroTalents';
 import { rowLabel, rowSep, Group } from '@components/StatsCard/StatsCard';
 import { TalentOption } from './TalentsCard';
-import { T } from '@util/T';
 
 interface HeroTalentsCardProps {
     options: Map<spell, boolean>;
@@ -23,7 +22,7 @@ const HeroTreeRow: React.FC<HeroTreeRowProps> = ({ info, spells, onChange }) => 
             {info.shortName}
         </span>
         {rowSep}
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
             {spells.map(([spell, isChecked]) => (
                 <TalentOption
                     key={spell.id}

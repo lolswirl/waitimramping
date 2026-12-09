@@ -1,10 +1,12 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { Box } from "@mui/material";
 import type spell from "@data/spells/spell";
 import { iconLocalUrl, iconFallbackUrl, wowheadSpellUrl } from "@util/wowhead";
 import { ICON, RADIUS } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
 
 export interface WowLinkProps {
     name: string;
@@ -52,7 +54,7 @@ export const WowLink: React.FC<WowLinkProps> = ({
                 gap: gap,
                 textDecoration: "none",
                 cursor: "pointer",
-                transition: "opacity 0.2s ease",
+                transition: motion("opacity"),
                 verticalAlign: "middle",
                 marginTop: -0.3,
                 ...sx,
@@ -67,7 +69,7 @@ export const WowLink: React.FC<WowLinkProps> = ({
                     padding: 0,
                     borderRadius: `${RADIUS.control}px`,
                     overflow: "hidden",
-                    transition: "transform 0.15s ease",
+                    transition: motion("transform"),
                     border: "1px solid",
                     borderColor: "divider",
                     backgroundColor: "transparent",

@@ -13,14 +13,14 @@ import {
     ListItemButton,
     ListItemText,
 } from "@mui/material";
-import { Menu as MenuIcon } from "@mui/icons-material";
+import { Menu as MenuIcon } from "@components/Icons";
 import { useBranchName, useIsNonProd } from "@lib/betaModeClient";
-import { T } from "@util/T";
 import SwirlButton from "@components/Buttons/SwirlButton";
 import { NavIconButton } from "@components/Buttons/NavIconButton";
 import { GlassBox } from "@components/Glass";
 import { RAINBOW_GRADIENT } from "@components/Buttons/RainbowCard";
-import { BLUR, SECTIONS } from "@components/Theme/tokens";
+import { BLUR, HEADING_FONT, SECTIONS, HAIRLINE } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
 
 // the logo links home
 const NAV_SECTIONS = SECTIONS.filter(section => section.path !== "/");
@@ -46,7 +46,7 @@ function ResponsiveAppBar() {
                 height: "100%",
                 bgcolor: "#171717",
                 borderLeft: "1px solid",
-                borderColor: "rgba(255, 255, 255, 0.1)",
+                borderColor: HAIRLINE,
                 boxShadow: "-4px 0 16px rgba(0, 0, 0, 0.3)",
             }}
             role="presentation"
@@ -57,7 +57,7 @@ function ResponsiveAppBar() {
                 display: "flex",
                 justifyContent: "flex-end",
                 borderBottom: "1px solid",
-                borderColor: "rgba(255,255,255,0.1)"
+                borderColor: HAIRLINE
             }}>
                 <NavIconButton
                     onClick={handleDrawerToggle}
@@ -111,7 +111,7 @@ function ResponsiveAppBar() {
                                         bgcolor: buttonColor,
                                         borderColor: "transparent",
                                         transform: isActive ? "scaleX(1)" : "scaleX(0)",
-                                        transition: "transform 0.3s ease",
+                                        transition: motion("transform"),
                                         zIndex: 2,
                                     },
                                     '&:hover': {
@@ -143,7 +143,7 @@ function ResponsiveAppBar() {
                 sx={{
                     height: 48,
                     minHeight: 48,
-                    mb: 3.5,
+                    mb: 3,
                     justifyContent: "center",
                     backgroundImage: "none",
                     bgcolor: "#171717d9",
@@ -175,8 +175,9 @@ function ResponsiveAppBar() {
                                 fontWeight: 700,
                                 textDecoration: "none",
                                 whiteSpace: "nowrap",
-                                fontSize: { xs: "1.05rem", md: "1.3rem" },
+                                fontSize: { xs: "1rem", md: "1.25rem" },
                                 color: "white",
+                                transition: motion("color"),
                                 "&:hover": {
                                     opacity: 0.7,
                                 },
@@ -185,11 +186,14 @@ function ResponsiveAppBar() {
                             <img src="/apple-icon.png" alt="Logo" style={{ width: 20, height: 20, transform: 'translateY(1px)' }} />
                             {!isHomePage && (
                                 <span style={{
+                                    fontFamily: HEADING_FONT,
+                                    position: "relative",
+                                    top: 0,
                                     background: titleHovered ? RAINBOW_GRADIENT : "none",
                                     WebkitBackgroundClip: titleHovered ? "text" : "unset",
                                     WebkitTextFillColor: titleHovered ? "transparent" : "white",
                                     backgroundClip: titleHovered ? "text" : "unset",
-                                    transition: "all 0.3s ease",
+                                    transition: motion("all"),
                                 }}>
                                     Wait, I'm Ramping!
                                 </span>
@@ -198,7 +202,7 @@ function ResponsiveAppBar() {
                                 <Typography
                                     component="span"
                                     sx={{
-                                        fontSize: { xs: "0.65rem", md: "0.75rem" },
+                                        fontSize: "0.75rem",
                                         fontWeight: 500,
                                         lineHeight: 1,
                                         transform: "translateY(1px)",

@@ -1,8 +1,9 @@
-import React from "react";
-import { Box, Button, Theme, useTheme } from "@mui/material";
+import type React from "react";
+import { Box, Button, type Theme, useTheme } from "@mui/material";
 import { T } from "@util/T";
 import { RAINBOW_COLORS } from "@components/Buttons/RainbowCard";
 import { FONT, HAIRLINE_SOFT, INK, TINT, tintedControl } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
 
 const REST_BORDER = "rgba(255,255,255,0.15)";
 const DISABLED_INK = "rgba(255,255,255,0.22)";
@@ -64,7 +65,7 @@ const SwirlButton: React.FC<SwirlButtonProps> = ({
         height: 2,
         backgroundColor: accent,
         transform: selected ? "scaleX(1)" : "scaleX(0)",
-        transition: "transform 0.3s ease",
+        transition: motion("transform"),
     };
 
     const navSx = {
@@ -87,16 +88,16 @@ const SwirlButton: React.FC<SwirlButtonProps> = ({
         "& .sb-icon": {
             display: "flex",
             alignItems: "center",
-            px: 0.9,
+            px: 1,
             color: accent,
             backgroundColor: accent + TINT.wash,
             borderRight: `1px solid ${REST_BORDER}`,
-            "& svg": { fontSize: 15 },
+            "& svg": { fontSize: 14 },
         },
         "& .sb-label": {
             display: "flex",
             alignItems: "center",
-            px: 1.25,
+            px: 1,
             position: "relative",
             ...(hasIcon && { "&::after": underline }),
         },
@@ -128,7 +129,7 @@ const SwirlButton: React.FC<SwirlButtonProps> = ({
                 position: "relative",
                 fontWeight: 600,
                 textTransform: "none",
-                transition: "color 0.2s ease, border-color 0.15s ease",
+                transition: motion("color", "border-color"),
                 ...(isNav ? navSx : tintedSx),
                 ...sx,
             }}

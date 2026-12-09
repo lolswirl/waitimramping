@@ -1,16 +1,19 @@
 "use client";
-import React, { useEffect, useRef, useState } from "react";
+import type React from "react";
+import { useEffect, useRef, useState } from "react";
 import { Box, InputBase, MenuItem, MenuList, Typography } from "@mui/material";
-import { SxProps, Theme } from "@mui/material/styles";
-import { ExpandMore } from "@mui/icons-material";
+import type { SxProps, Theme } from "@mui/material/styles";
+import { ExpandMore } from "@components/Icons";
 import { GlassMenu } from "@components/Glass";
 import SpecDisplay from "@components/SpecializationSelect/SpecDisplay";
 import { CHIP_HEIGHT, FONT, ICON, RADIUS, TINT } from "@components/Theme/tokens";
-import { specialization, getSpecs, getSpecializationByKey } from "@data/class";
+import { type specialization, getSpecs, getSpecializationByKey } from "@data/class";
 import { iconLocalUrl, iconFallbackUrl } from "@util/wowhead";
+import { MONO_FONT } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
 
 const chipTitle = { fontSize: FONT.micro, fontWeight: 700, letterSpacing: 0.5, color: "text.disabled" };
-const chipValue = { fontSize: FONT.small, fontFamily: "monospace", color: "text.primary", textTransform: "lowercase" };
+const chipValue = { fontSize: FONT.small, fontFamily: MONO_FONT, color: "text.primary", textTransform: "lowercase" };
 
 const chipText = { display: "inline-flex", alignItems: "baseline", gap: 1, minWidth: 0 };
 
@@ -27,7 +30,7 @@ const filterChip = (accent: string, active: boolean) => ({
     backgroundColor: active ? accent + TINT.wash : "background.paper",
     userSelect: "none",
     whiteSpace: "nowrap",
-    transition: "border-color 0.15s ease, background-color 0.15s ease",
+    transition: motion("border-color", "background-color"),
     "&:hover": { borderColor: accent },
 });
 
@@ -125,10 +128,10 @@ export const SelectChip: React.FC<SelectChipProps> = ({ accent, title, value, op
                     <Typography component="div" sx={chipValue}>{display ?? selected?.label ?? value}</Typography>
                 </Box>
                 <ExpandMore sx={{
-                    fontSize: 15,
+                    fontSize: 14,
                     color: "text.disabled",
                     transform: anchor ? "rotate(180deg)" : "none",
-                    transition: "transform 0.2s",
+                    transition: motion("transform"),
                 }} />
             </Box>
             <GlassMenu

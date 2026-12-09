@@ -1,9 +1,10 @@
 "use client";
-import React, { useState, useEffect, useMemo } from "react";
+import type React from "react";
+import { useState, useEffect, useMemo } from "react";
 import { Line } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from "chart.js";
 import { Box, Container, Divider, useTheme, Card, Typography, Tab, Tabs, Skeleton } from "@mui/material";
-import { Refresh, EmojiEvents } from "@mui/icons-material";
+import { Refresh, EmojiEvents } from "@components/Icons";
 import SwirlButton from "@components/Buttons/SwirlButton";
 
 import PageHeader from "@components/PageHeader/PageHeader";
@@ -15,7 +16,7 @@ import { FieldCells, type FieldDef } from "@components/FieldCells/FieldCells";
 import ConfigPanel from "@components/ConfigPanel/ConfigPanel";
 import { CONTENT_WIDTH, ICON } from "@components/Theme/tokens";
 
-import spell from "@data/spells/spell";
+import type spell from "@data/spells/spell";
 import SPELLS from "@data/spells";
 import TALENTS from "@data/specs/monk/mistweaver/talents";
 import SHARED from "@data/specs/monk/talents";
@@ -25,12 +26,13 @@ import { T } from "@util/T";
 import { formatNumber } from "@util/stringManipulation";
 import SwirlChip from "@components/SwirlChip/SwirlChip";
 
-import { type TalentMap } from "@data/shared/engine";
-import { type ModelResult } from "./model";
+import type { TalentMap } from "@data/shared/engine";
+import type { ModelResult } from "./model";
 import { buildRotationConfigs, getBackgroundColor, getBorderColor, getCardBg } from "./types";
 import BreakdownCard from "./BreakdownCard";
 import HeatmapCard from "./HeatmapCard";
 import ComboRankCard from "./ComboRankCard";
+import { useStoredStats } from "@hooks/useStoredStats";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -83,6 +85,7 @@ const DamageComparison: React.FC<{ title: React.ReactNode; description: React.Re
   const [tierSet, setTierSet] = useState<Map<spell, boolean>>(mistweaver.tierSet ?? new Map<spell, boolean>());
 
   const [stats, setStats] = useState<StatsCardOptions>({ ...mistweaver.stats });
+  const statsReady = useStoredStats(mistweaver, undefined, restored => setStats(prev => ({ ...prev, ...restored })));
 
   const talents = useMemo((): TalentMap => new Map([...specTalents, ...classTalents, ...heroTalents, ...tierSet]), [specTalents, classTalents, heroTalents, tierSet]);
 
@@ -100,12 +103,13 @@ const DamageComparison: React.FC<{ title: React.ReactNode; description: React.Re
   const useRwk = talents.get(TALENTS.RUSHING_WIND_KICK) === true;
 
   const useJe = talents.get(TALENTS.JADE_EMPOWERMENT) === true;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: buildRotationConfigs only reads rushing wind kick and jade empowerment
   const ROTATION_CONFIGS = useMemo(
     () => buildRotationConfigs(useRwk, talents),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [useRwk, useJe]
   );
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rerollKey forces a fresh random roll
   useEffect(() => {
     setDamageData(
       Object.fromEntries(
@@ -125,12 +129,12 @@ const DamageComparison: React.FC<{ title: React.ReactNode; description: React.Re
     return Array.from({ length: TARGET_WINDOW }, (_, i) => end - TARGET_WINDOW + 1 + i);
   }, [targetCount]);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: rerollKey forces a fresh random roll
   const targetSweep = useMemo(
     () => targetRange.map(targets => ROTATION_CONFIGS.map(config => {
       const result = config.modelFn(SWEEP_TIME, targets, showAsHealing, player);
       return result.points.length > 0 ? result.points[result.points.length - 1].damage / SWEEP_TIME : 0;
     })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [targetRange, ROTATION_CONFIGS, showAsHealing, player, rerollKey]
   );
 
@@ -171,7 +175,7 @@ const DamageComparison: React.FC<{ title: React.ReactNode; description: React.Re
   };
 
   if (!mounted) return (
-    <Container sx={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "center", justifyContent: "center" }}>
+    <Container sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center", justifyContent: "center" }}>
       <PageHeader title={title} subtitle={description} marginBottom={0} />
       {/* controls card */}
       <Card variant="outlined" sx={{ width: "100%", maxWidth: CONTENT_WIDTH.wide, p: 2 }}>
@@ -202,7 +206,7 @@ const DamageComparison: React.FC<{ title: React.ReactNode; description: React.Re
   );
 
   return (
-    <Container sx={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "center", justifyContent: "center" }}>
+    <Container sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center", justifyContent: "center" }}>
       <PageHeader title={title} subtitle={description} marginBottom={0} />
       <Box sx={{ width: "100%", maxWidth: CONTENT_WIDTH.wide }}>
         <ConfigPanel
@@ -234,10 +238,10 @@ const DamageComparison: React.FC<{ title: React.ReactNode; description: React.Re
             {
               key: "stats",
               title: "stats",
-              summary: statsSummary(stats),
+              summary: statsReady ? statsSummary(stats) : "",
               content: (
                 <Group>
-                  <StatsCard options={stats} onOptionsChange={setStats} spec={mistweaver} />
+                  <StatsCard loading={!statsReady} options={stats} onOptionsChange={setStats} spec={mistweaver} />
                 </Group>
               ),
             },

@@ -1,6 +1,7 @@
 ﻿"use client";
 
-import React, { useMemo } from 'react';
+import type React from 'react';
+import { useMemo } from 'react';
 import {
     Card,
     CardContent,
@@ -24,6 +25,7 @@ import {
 import PageHeader from '@components/PageHeader/PageHeader';
 import { T } from '@util/T';
 import TALENTS from '@data/talents';
+import { CHART_ALPHA, CHART_COLORS, HAIRLINE } from "@components/Theme/tokens";
 
 const MAX_WIDTH = 1100;
 const MAX_INCREASE = TALENTS.MISTY_COALESCENCE.effects.maxIncrease;
@@ -85,7 +87,7 @@ const MistyCoalescence: React.FC<{ title: React.ReactNode; description: React.Re
     const data = useMemo(() => generateData(), []);
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '20px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '16px' }}>
             <PageHeader title={title} subtitle={description} />
             
             <Card variant="outlined" sx={{ maxWidth: MAX_WIDTH, width: "95%", mx: "auto", mb: 2 }}>
@@ -95,9 +97,9 @@ const MistyCoalescence: React.FC<{ title: React.ReactNode; description: React.Re
                         <Chip 
                             label={T(`${DUNGEON_MAX_PLAYERS}-player Content: ${DUNGEON_RATE}% per player`)}
                             sx={{ 
-                                backgroundColor: 'rgba(34, 197, 94, 0.2)',
-                                color: '#22c55e',
-                                borderColor: '#22c55e',
+                                backgroundColor: `${CHART_COLORS.green}${CHART_ALPHA.area}`,
+                                color: CHART_COLORS.green,
+                                borderColor: CHART_COLORS.green,
                                 fontWeight: 'bold',
                             }}
                             variant="outlined"
@@ -105,9 +107,9 @@ const MistyCoalescence: React.FC<{ title: React.ReactNode; description: React.Re
                         <Chip 
                             label={T(`${RAID_MAX_PLAYERS}-player Content: ${RAID_RATE}% per player`)}
                             sx={{ 
-                                backgroundColor: 'rgba(59, 130, 246, 0.2)',
-                                color: '#3b82f6',
-                                borderColor: '#3b82f6',
+                                backgroundColor: `${CHART_COLORS.cyan}${CHART_ALPHA.area}`,
+                                color: CHART_COLORS.cyan,
+                                borderColor: CHART_COLORS.cyan,
                                 fontWeight: 'bold',
                             }}
                             variant="outlined"
@@ -115,9 +117,9 @@ const MistyCoalescence: React.FC<{ title: React.ReactNode; description: React.Re
                         <Chip 
                             label={T(`Maximum: ${MAX_INCREASE}%`)}
                             sx={{ 
-                                backgroundColor: 'rgba(168, 85, 247, 0.2)',
-                                color: '#a855f7',
-                                borderColor: '#a855f7',
+                                backgroundColor: `${CHART_COLORS.lavender}${CHART_ALPHA.area}`,
+                                color: CHART_COLORS.lavender,
+                                borderColor: CHART_COLORS.lavender,
                                 fontWeight: 'bold',
                             }}
                             variant="outlined"
@@ -131,7 +133,7 @@ const MistyCoalescence: React.FC<{ title: React.ReactNode; description: React.Re
                         >
                             <CartesianGrid 
                                 strokeDasharray="3 3" 
-                                stroke={'rgba(255,255,255,0.1)'}
+                                stroke={HAIRLINE}
                             />
                             <XAxis 
                                 dataKey="players"
@@ -161,23 +163,23 @@ const MistyCoalescence: React.FC<{ title: React.ReactNode; description: React.Re
                                 verticalAlign="bottom"
                                 wrapperStyle={{ 
                                     color: '#fff',
-                                    paddingTop: '15px',
+                                    paddingTop: '16px',
                                 }}
                             />
                             <ReferenceLine 
                                 y={MAX_INCREASE} 
-                                stroke={'#a855f7'} 
+                                stroke={CHART_COLORS.lavender} 
                                 strokeDasharray="5 5"
                                 label={{ 
                                     value: T(`Max (${MAX_INCREASE}%)`), 
-                                    fill: '#a855f7',
+                                    fill: CHART_COLORS.lavender,
                                     fontSize: 12,
                                 }}
                             />
                             <Line 
                                 type="monotone" 
                                 dataKey="dungeonIncrease" 
-                                stroke="#22c55e" 
+                                stroke={CHART_COLORS.green} 
                                 strokeWidth={3}
                                 name={T(`${DUNGEON_MAX_PLAYERS}-player (Dungeon)`)}
                                 dot={{ r: 4 }}
@@ -186,7 +188,7 @@ const MistyCoalescence: React.FC<{ title: React.ReactNode; description: React.Re
                             <Line 
                                 type="monotone" 
                                 dataKey="raidIncrease" 
-                                stroke="#3b82f6" 
+                                stroke={CHART_COLORS.cyan} 
                                 strokeWidth={3}
                                 name={T(`${RAID_MAX_PLAYERS}-player (Raid)`)}
                                 dot={{ r: 4 }}

@@ -12,6 +12,7 @@ const Tiling = ({ patternSrc }: { patternSrc: string }) => {
     setMounted(true);
   }, []);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: pathname redraws the tiling on navigation
   useEffect(() => {
     if (!mounted) return;
     
@@ -110,7 +111,7 @@ const Tiling = ({ patternSrc }: { patternSrc: string }) => {
         top: 0,
         left: 0,
         width: "100vw",
-        height: "100vh",
+        height: "100dvh",
         zIndex: -1,
         pointerEvents: "none",
         userSelect: "none",

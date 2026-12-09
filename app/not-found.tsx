@@ -1,8 +1,9 @@
 "use client";
-import React, { useState, useEffect } from "react";
+import type React from "react";
+import { useState, useEffect } from "react";
 import { Box, Typography, Skeleton } from "@mui/material";
-import { RAINBOW_GRADIENT } from "@components/Buttons/RainbowCard";
 import SwirlButton from "@components/Buttons/SwirlButton";
+import { RAINBOW_GRADIENT } from "@components/Buttons/RainbowCard";
 import SpellLink from "@components/SpellLink/SpellLink";
 import SPELLS from "@data/spells";
 import { FONT } from "@components/Theme/tokens";
@@ -66,12 +67,10 @@ const NotFound: React.FC = () => {
                     borderRadius: "8px",
                     objectFit: "cover",
                     border: "1px solid #575757",
-                    transition: "transform 0.3s ease",
-                    "&:hover": { transform: "scale(1.05)" },
                 }}
             />
             <Box>
-                <Typography variant="h1" sx={{ fontWeight: "bold", fontSize: "3em", lineHeight: 1.1, mb: 0.5 }}>
+                <Typography variant="h1" sx={{ fontWeight: "bold", fontSize: "3rem", lineHeight: 1.1, mb: 0.5 }}>
                     404
                 </Typography>
                 <Box sx={{ height: 2, borderRadius: 1, background: RAINBOW_GRADIENT, mb: 1.5, mx: "auto" }} />

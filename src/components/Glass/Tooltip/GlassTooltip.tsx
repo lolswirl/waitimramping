@@ -1,5 +1,8 @@
-import { Tooltip, TooltipProps } from "@mui/material";
-import { BLUR } from "@components/Theme/tokens";
+import { Box, Tooltip, type TooltipProps } from "@mui/material";
+import { BLUR, HAIRLINE } from "@components/Theme/tokens";
+
+// solid so it covers the box border where the arrow joins it
+const ARROW_FILL = "#0d0d0d";
 
 export const GlassTooltip = (props: TooltipProps) => {
     const { slotProps, ...otherProps } = props;
@@ -16,7 +19,7 @@ export const GlassTooltip = (props: TooltipProps) => {
                     sx: {
                         backgroundColor: "rgba(0, 0, 0, 0.3)",
                         backdropFilter: BLUR.surface,
-                        border: "1px solid rgba(255,255,255,0.1)",
+                        border: `1px solid ${HAIRLINE}`,
                         boxShadow: "none",
                         ...((slotProps?.tooltip as any)?.sx),
                     }
@@ -24,13 +27,14 @@ export const GlassTooltip = (props: TooltipProps) => {
                 arrow: {
                     ...slotProps?.arrow,
                     sx: {
-                        color: "rgba(0, 0, 0, 0.3)",
+                        color: ARROW_FILL,
                         "&::before": {
-                            border: "1px solid rgba(255,255,255,0.1)",
+                            border: `1px solid ${HAIRLINE}`,
                         }
                     }
                 },
                 popper: {
+                    ...(slotProps?.popper as any),
                     modifiers: [
                     {
                         name: 'offset',
@@ -44,3 +48,5 @@ export const GlassTooltip = (props: TooltipProps) => {
         />
     );
 };
+
+export const GlassTooltipRule = () => <Box sx={{ gridColumn: "1 / -1", height: "1px", backgroundColor: HAIRLINE, my: 0.25 }} />;

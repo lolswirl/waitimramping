@@ -1,5 +1,6 @@
 ﻿"use client";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { Line } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from "chart.js";
 import { Box, Container, useTheme } from "@mui/material";
@@ -8,7 +9,7 @@ import PageHeader from "@components/PageHeader/PageHeader";
 import TalentsCard from "@components/TalentsCard/TalentsCard";
 import HeroTalentsCard from "@components/TalentsCard/HeroTalentsCard";
 
-import spell from "@data/spells/spell";
+import type spell from "@data/spells/spell";
 import SPELLS from "@data/spells";
 import TALENTS from "@data/specs/monk/mistweaver/talents";
 import TIER from "@data/items/tier";
@@ -17,14 +18,16 @@ import {
   calculateAncientTeachingsHealing,
   calculateSpellDamage,
   calculateSpellHealing,
-  Player,
-  TalentMap,
+  type Player,
+  type TalentMap,
 } from "@data/specs/monk/mistweaver/calcs";
 
 import { T } from "@util/T";
 import StatsCard, { Group, statsSummary, type StatsCardOptions } from "@components/StatsCard/StatsCard";
 import ConfigPanel from "@components/ConfigPanel/ConfigPanel";
-import { CONTENT_WIDTH, FONT } from "@components/Theme/tokens";
+import { CHART_ALPHA, CHART_COLORS, CONTENT_WIDTH, FONT } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
+import { useStoredStats } from "@hooks/useStoredStats";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -54,6 +57,7 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
 
   const [talents, setTalents] = useState(allTalents);
   const [stats, setStats] = useState<StatsCardOptions>(mistweaver.stats);
+  const statsReady = useStoredStats(mistweaver, ["intellect", "mastery"], restored => setStats(prev => ({ ...prev, ...restored })));
   const player: Player = { stats, talents, corePassives: mistweaver.corePassives };
 
   const rsk = SPELLS.RISING_SUN_KICK;
@@ -77,7 +81,7 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
 
   if (calcMode === "totalHealing") {
     rskValues = targetValues.map(targets => rskBaseHealing);
-    
+
     rwkValues = targetValues.map(targets => {
       const effectiveTargets = Math.min(targets, rwkMaxHealingTargets);
       const directHealing = rwkDirectHealing * effectiveTargets;
@@ -97,7 +101,7 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
       const totalHealing = directHealing + rwkDamageHealing;
       return totalHealing / targets;
     });
-    
+
     yAxisLabel = T("Healing Per Target");
   } else if (calcMode === "damage") {
     rskValues = targetValues.map(targets => rskBaseDamage);
@@ -127,15 +131,15 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
       {
         label: T(rsk.name),
         data: rskValues,
-        borderColor: "rgb(249, 85, 3)",
-        backgroundColor: "rgba(255, 159, 64, 0.2)",
+        borderColor: CHART_COLORS.gold,
+        backgroundColor: `${CHART_COLORS.gold}${CHART_ALPHA.area}`,
         fill: false,
       },
       {
         label: T(rwk.name),
         data: rwkValues,
-        borderColor: "rgb(185, 234, 246)",
-        backgroundColor: "rgba(103, 178, 227, 0.2)",
+        borderColor: CHART_COLORS.cyan,
+        backgroundColor: `${CHART_COLORS.cyan}${CHART_ALPHA.area}`,
         fill: false,
       },
     ],
@@ -197,12 +201,12 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
   );
 
   return (
-    <Container sx={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "center", justifyContent: "center" }}>
+    <Container sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center", justifyContent: "center" }}>
       <PageHeader
         title={title}
         subtitle={description}
       />
-      
+
       <ConfigPanel
         sx={{ maxWidth: CONTENT_WIDTH.wide }}
         accent={mistweaver.color}
@@ -210,15 +214,15 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
           {
             key: "stats",
             title: "stats",
-            summary: statsSummary(stats, ["intellect", "mastery"]),
-            content: <StatsCard options={stats} onOptionsChange={setStats} fields={["intellect", "mastery"]} spec={mistweaver} />,
+            summary: statsReady ? statsSummary(stats, ["intellect", "mastery"]) : "",
+            content: <StatsCard loading={!statsReady} options={stats} onOptionsChange={setStats} fields={["intellect", "mastery"]} spec={mistweaver} />,
           },
           {
             key: "mode",
             title: "mode",
             summary: (modeOptions.find(opt => opt.value === calcMode)?.label ?? "").toLowerCase(),
             content: (
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 5 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
                 {modeOptions.map(opt => {
                   const isSelected = opt.value === calcMode;
                   return (
@@ -228,14 +232,14 @@ const RushingWindKickComparison: React.FC<{ title: React.ReactNode; description:
                       sx={{
                         display: "flex",
                         alignItems: "center",
-                        gap: "6px",
+                        gap: "4px",
                         cursor: "pointer",
-                        padding: "6px 12px",
+                        padding: "4px 12px",
                         borderRadius: "4px",
                         border: `1px solid ${isSelected ? mistweaver.color + "55" : "rgba(255,255,255,0.08)"}`,
                         backgroundColor: isSelected ? mistweaver.color + "18" : "transparent",
                         opacity: isSelected ? 1 : 0.45,
-                        transition: "transform 0.3s ease, box-shadow 0.3s ease",
+                        transition: motion("transform", "box-shadow"),
                         userSelect: "none",
                         whiteSpace: "nowrap",
                         "&:hover": { transform: "scale(1.03)" },

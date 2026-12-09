@@ -1,14 +1,16 @@
 "use client";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { Box, Collapse, Divider, Card, Typography, Tab, Tabs } from "@mui/material";
-import { ExpandMore } from "@mui/icons-material";
+import { ExpandMore } from "@components/Icons";
 import SpellButton from "@components/SpellButtons/SpellButton";
 import AbilityBar from "@components/AbilityBar/AbilityBar";
-import spell from "@data/spells/spell";
+import type spell from "@data/spells/spell";
 import { formatNumber } from "@util/stringManipulation";
-import { type ModelResult, type AbilityEntry } from "./model";
-import { type RotationConfig } from "./types";
+import type { ModelResult, } from "./model";
+import type { RotationConfig } from "./types";
 import { ICON } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
 
 type Props = {
   rotationConfigs: RotationConfig[];
@@ -40,7 +42,7 @@ const BreakdownCard: React.FC<Props> = ({ rotationConfigs, damageData, showAsHea
           label={spellObj.name}
           sublabel={`${formatNumber(dps, 2)} ${showAsHealing ? 'HPS' : 'DPS'}`}
           labelSuffix={hasSub && (
-            <ExpandMore sx={{ fontSize: 14, color: 'text.disabled', transition: 'transform 0.2s', transform: isExpanded ? 'rotate(180deg)' : 'none' }} />
+            <ExpandMore sx={{ fontSize: 14, color: 'text.disabled', transition: motion("transform"), transform: isExpanded ? 'rotate(180deg)' : 'none' }} />
           )}
         />
       </Box>

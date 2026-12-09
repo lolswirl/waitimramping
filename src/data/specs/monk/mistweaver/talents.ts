@@ -1,5 +1,6 @@
 import { SCHOOLS } from '@data/shared/schools';
-import spell, { CATEGORY } from '@data/spells/spell';
+import type spell from '@data/spells/spell';
+import { CATEGORY } from '@data/spells/spell';
 import { HERO_TREES } from '@data/heroTalents';
 const MOH = HERO_TREES.MASTER_OF_HARMONY;
 const COTC = HERO_TREES.CONDUIT_OF_THE_CELESTIALS;
@@ -136,22 +137,27 @@ const talents = {
         // TODO: derive 0.81 from the Mistweaver Monk core passive -19% spell coefficient effect instead of hardcoding it
         formula: (stats) => (stats.totalHp ?? 0) * (25 * 0.81) / 100 * (1 + stats.versatility / 100),
         targets: 5,
+        effects: {
+            giftOfTheCelestialsMultiplier: 0.5,
+        },
     },
     JADE_BOND: {
         name: "Jade Bond",
         id: 388031,
         icon: 'inv_inscription_deck_jadeserpent',
+        exclusive: [388212],
         effects: {
             duration: 25,
             gustIncrease: 0.2,
             soothingBreathIncrease: 5,
-            chiCocoonEnvmDuration: 4, 
+            chiCocoonEnvmDuration: 4,
         }
     },
     GIFT_OF_THE_CELESTIALS: {
         name: "Gift of the Celestials",
         id: 388212,
         icon: 'inv_pet_jadeserpentpet',
+        exclusive: [388031],
     },
     MIST_WRAP: {
         name: "Mist Wrap",
@@ -197,6 +203,10 @@ const talents = {
         name: "Restoral",
         id: 388615,
         icon: 'ability_monk_tigerstyle',
+        castTime: 0,
+        cooldown: 180,
+        coeff: 59.8828,
+        category: CATEGORY.HEALING,
     },
     SECRET_INFUSION: {
         name: "Secret Infusion",
@@ -258,11 +268,18 @@ const talents = {
         name: "Jade Serpent Statue",
         id: 115313,
         icon: 'ability_monk_summonserpentstatue',
+        castTime: 0,
+        cooldown: 10,
+        duration: 900,
+        category: CATEGORY.UTILITY,
     },
     JADE_SERPENT_STATUE_SOOTHING_MIST: {
         name: "Soothing Mist",
         id: 198533,
         icon: 'ability_monk_soothingmists',
+        display: {
+            name: "Soothing Mist (Statue)"
+        },
     },
     MANA_TEA: {
         name: "Mana Tea",
@@ -327,6 +344,31 @@ const talents = {
         },
         // TODO: derive 0.81 from the Mistweaver Monk core passive -19% spell coefficient effect instead of hardcoding it
         formula: (stats) => (stats.totalHp ?? 0) * (25 * 0.81 * 0.30) / 100 * (1 + stats.versatility / 100), // 30% effectiveness from regular chi cocoons
+    },
+    CHI_JI_GUST_OF_MISTS: {
+        name: "Gust of Mists",
+        id: 343819,
+        icon: 'monk_stance_redcrane',
+        display: {
+            name: "Chi-Ji's Gust of Mists"
+        },
+        category: CATEGORY.HEALING,
+    },
+    YULON_CHI_COCOON: {
+        name: "Chi Cocoon",
+        id: 406139,
+        icon: 'ability_monk_chiexplosion',
+        display: {
+            name: "Chi Cocoon (Yu'lon)"
+        },
+    },
+    CHI_JI_CHI_COCOON: {
+        name: "Chi Cocoon",
+        id: 406220,
+        icon: 'inv_pet_crane',
+        display: {
+            name: "Chi Cocoon (Chi-Ji)"
+        },
     },
     ZEN_PULSE: {
         name: "Zen Pulse",
@@ -407,7 +449,7 @@ const talents = {
         castTime: 0,
         coeff: 1.04,
         targets: 5,
-        category: CATEGORY.DAMAGE,
+        category: CATEGORY.PASSIVE,
     },
     OVERFLOWING_MISTS: {
         name: "Overflowing Mists",
@@ -456,6 +498,9 @@ const talents = {
         name: "Chi Burst",
         id: 123986,
         icon: 'spell_arcane_arcanetorrent',
+        castTime: 1,
+        cooldown: 30,
+        duration: 1,
     },
     REFRESHMENT: {
         name: "Refreshment",
@@ -526,12 +571,18 @@ const talents = {
         id: 450531,
         icon: 'inv_10_gathering_bioluminescentspores_large',
         heroTalent: MOH,
+        display: {
+            name: "Aspect of Harmony (Store)"
+        },
     },
     ASPECT_OF_HARMONY_WITHDRAW: {
         name: "Aspect of Harmony",
         id: 450711,
         icon: 'ability_evoker_essenceburst3',
         heroTalent: MOH,
+        display: {
+            name: "Aspect of Harmony (Withdraw)"
+        },
     },
     ASPECT_OF_HARMONY_HOT: {
         name: "Aspect of Harmony",
@@ -596,6 +647,12 @@ const talents = {
         icon: 'ability_monk_explodingjadeblossom',
         heroTalent: MOH,
     },
+    HARMONIC_GAMBIT: {
+        name: "Harmonic Gambit",
+        id: 450870,
+        icon: 'passive_monk_teachingsofmonastery',
+        heroTalent: MOH,
+    },
     MANIFESTATION: {
         name: "Manifestation",
         id: 450875,
@@ -612,6 +669,30 @@ const talents = {
             transferRate: 0.50
         }
     },
+    ENDLESS_DRAUGHT: {
+        name: "Endless Draught",
+        id: 450892,
+        icon: 'inv_drink_25_honeytea',
+        heroTalent: MOH,
+    },
+    WAY_OF_A_THOUSAND_STRIKES: {
+        name: "Way of a Thousand Strikes",
+        id: 450965,
+        icon: 'ability_monk_mightyoxkick',
+        heroTalent: MOH,
+    },
+    MANTRA_OF_TENACITY: {
+        name: "Mantra of Tenacity",
+        id: 451029,
+        icon: 'spell_monk_brewmastertraining',
+        heroTalent: MOH,
+    },
+    POTENTIAL_ENERGY: {
+        name: "Potential Energy",
+        id: 1271048,
+        icon: 'spell_magic_managain',
+        heroTalent: MOH,
+    },
 
     // conduit of the celestials
     TEMPLE_TRAINING: {
@@ -625,6 +706,30 @@ const talents = {
             envIncrease: 0.06,
             sckIncrease: 0 // yay
         }
+    },
+    XUENS_GUIDANCE: {
+        name: "Xuen's Guidance",
+        id: 442687,
+        icon: 'ability_monk_dpsstance',
+        heroTalent: COTC,
+    },
+    JADE_SANCTUARY: {
+        name: "Jade Sanctuary",
+        id: 443059,
+        icon: 'ability_monk_jadeserpentbreath',
+        heroTalent: COTC,
+    },
+    NIUZAOS_PROTECTION: {
+        name: "Niuzao's Protection",
+        id: 442747,
+        icon: 'ability_monk_chargingoxwave',
+        heroTalent: COTC,
+    },
+    RESTORE_BALANCE: {
+        name: "Restore Balance",
+        id: 442719,
+        icon: 'ability_monk_chiexplosion',
+        heroTalent: COTC,
     },
     COURAGE_OF_THE_WHITE_TIGER: {
         name: "Courage of the White Tiger",
@@ -729,7 +834,6 @@ const talents = {
         name: "Chrysalis",
         id: 202424,
         icon: 'ability_monk_domeofmist',
-        heroTalent: COTC,
         effects: {
             cooldown: 75,
         }
@@ -754,6 +858,60 @@ const talents = {
         effects: {
             rskDamageIncrease: 0.15,
         }
+    },
+    LIFECYCLES: {
+        name: "Lifecycles",
+        id: 197915,
+        icon: 'ability_monk_souldance',
+    },
+    RESPLENDENT_MIST: {
+        name: "Resplendent Mist",
+        id: 388020,
+        icon: 'spell_nature_abolishmagic',
+        maxRank: 2,
+        effects: {
+            chance: 0.3,
+            healingIncreaseByRank: [0, 0.6, 1.2],
+        },
+    },
+    DANCING_MISTS: {
+        name: "Dancing Mists",
+        id: 388701,
+        icon: 'ability_monk_serenity',
+    },
+    DEEP_CLARITY: {
+        name: "Deep Clarity",
+        id: 446345,
+        icon: 'ability_monk_zenmeditation',
+    },
+    TRANQUIL_TEA: {
+        name: "Tranquil Tea",
+        id: 1270621,
+        icon: 'inv_misc_pearlmilktea',
+    },
+    POOL_OF_MISTS: {
+        name: "Pool of Mists",
+        id: 173841,
+        icon: 'achievement_zone_sholazar_10',
+    },
+    BURST_OF_LIFE: {
+        name: "Burst of Life",
+        id: 399226,
+        icon: 'ability_rogue_imrovedrecuperate',
+    },
+    TIGERS_VIGOR: {
+        name: "Tiger's Vigor",
+        id: 451041,
+        icon: 'monk_stance_whitetiger',
+        heroTalent: HERO_TREES.MASTER_OF_HARMONY,
+        exclusive: [451043],
+    },
+    ROAR_FROM_THE_HEAVENS: {
+        name: "Roar from the Heavens",
+        id: 451043,
+        icon: 'inv_celestialserpentmount',
+        heroTalent: HERO_TREES.MASTER_OF_HARMONY,
+        exclusive: [451041],
     },
 } satisfies Record<string, spell>;
 

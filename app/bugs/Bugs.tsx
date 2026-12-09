@@ -1,8 +1,9 @@
 ﻿"use client";
-import React, { useState, useEffect } from "react";
+import type React from "react";
+import { useState, useEffect } from "react";
 import { Box, Container, Typography } from "@mui/material";
 import { usePathname, useSearchParams } from "next/navigation";
-import { SearchOff } from "@mui/icons-material";
+import { SearchOff } from "@components/Icons";
 
 import PageHeader from "@components/PageHeader/PageHeader";
 import SwirlLink from "@components/SwirlLink/SwirlLink";
@@ -14,7 +15,7 @@ import BugUpdateWorkflow from "@components/BugUpdateWorkflow/BugUpdateWorkflow";
 
 import { getSpecializationByKey } from "@data/class";
 import { useSpec } from "@context/SpecContext";
-import { Bug, STATUS } from "@data/bugs";
+import { type Bug, STATUS } from "@data/bugs";
 
 import { useBugFilters } from "@hooks/useBugFilters";
 import { pluralize } from "@util/stringManipulation";
@@ -65,7 +66,7 @@ const BugsPage: React.FC<{ title: React.ReactNode; description: React.ReactNode 
                 setSelectedSpec(urlSpec);
             }
         }
-    }, [searchParams, selectedSpec]);
+    }, [searchParams, selectedSpec, setSelectedSpec]);
 
     const setBugParam = (slug: string | null) => {
         const params = new URLSearchParams(searchParams.toString());
@@ -109,7 +110,7 @@ const BugsPage: React.FC<{ title: React.ReactNode; description: React.ReactNode 
             <PageHeader 
                 title={title}
                 subtitle={
-                    <>{description}<br />Don't see your spec's bugs? Report them <SwirlLink href="https://github.com/lolswirl/wait-im-ramping/issues" target="_blank" sx={{ fontSize: FONT.body }}>here</SwirlLink>!</>
+                    <>{description}<br />Don't see your spec's bugs? Report them <SwirlLink href="https://github.com/lolswirl/waitimramping/issues" target="_blank" sx={{ fontSize: FONT.body }}>here</SwirlLink>!</>
                 }
                 marginBottom={3}
             />
@@ -148,7 +149,7 @@ const BugsPage: React.FC<{ title: React.ReactNode; description: React.ReactNode 
                     </>
                 ) : (
                     <Box sx={{ py: 5, display: "flex", flexDirection: "column", alignItems: "center", gap: 1.5 }}>
-                        <SearchOff sx={{ fontSize: 32, color: "text.disabled" }} />
+                        <SearchOff sx={{ fontSize: 30, color: "text.disabled" }} />
                         <Typography sx={{ fontSize: FONT.body, color: "text.secondary" }}>
                             {isDefault ? "No bugs found for this spec" : "No bugs match these filters"}
                         </Typography>

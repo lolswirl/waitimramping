@@ -1,5 +1,6 @@
 ﻿"use client";
-import React, { useState, useMemo, useCallback } from "react";
+import type React from "react";
+import { useState, useMemo, useCallback } from "react";
 import { Line } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend } from "chart.js";
 import { 
@@ -8,16 +9,12 @@ import {
     TextField, 
     Typography, 
     useTheme, 
-    FormControl, 
-    InputLabel,
     Card,
     Stack,
     Divider,
     IconButton,
-    OutlinedInput,
-    Grid
 } from "@mui/material";
-import { DeleteTwoTone } from "@mui/icons-material";
+import { DeleteTwoTone } from "@components/Icons";
 
 import PageHeader from "@components/PageHeader/PageHeader";
 import ConfigPanel from "@components/ConfigPanel/ConfigPanel";
@@ -32,7 +29,10 @@ import type spell from "@data/spells/spell";
 
 import { useRotationManager } from "@hooks/useRotationManager";
 import { T } from "@util/T";
-import { pluralize, hexToRgb, formatNumber, formatPercent } from "@util/stringManipulation";
+import { pluralize, hexToRgb, formatPercent } from "@util/stringManipulation";
+import { CHART_ALPHA, CHART_COLORS } from "@components/Theme/tokens";
+import { MONO_FONT } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
 
 ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend);
 
@@ -70,7 +70,7 @@ const ProgressBar: React.FC<{
                     height: '100%', 
                     width: `${Math.min(percentage, 100)}%`,
                     backgroundColor: color,
-                    transition: 'width 0.3s ease'
+                    transition: motion("width")
                 }} />
             </Box>
         </Box>
@@ -136,7 +136,7 @@ const SpellInfoDisplay: React.FC<{
             <Typography variant="body2" sx={{ fontWeight: 'medium', minWidth: 100 }}>
                 Formula:
             </Typography>
-            <Typography variant="body2" sx={{ fontFamily: 'monospace', fontSize: '0.9em' }}>
+            <Typography variant="body2" sx={{ fontFamily: MONO_FONT, fontSize: '0.875rem' }}>
                 1 - (reset %)<sup>boks</sup>
             </Typography>
         </Box>
@@ -158,16 +158,16 @@ const createChartData = (rotations: any[], calculateRotationStats: Function) => 
         {
             label: T("Reset Chance (%)"),
             data: rotations.map(r => calculateRotationStats(r.steps).rotationResetChance),
-            borderColor: "rgba(255, 99, 132, 0.6)",
-            backgroundColor: "rgba(255, 99, 132, 0.2)",
+            borderColor: `${CHART_COLORS.pink}${CHART_ALPHA.line}`,
+            backgroundColor: `${CHART_COLORS.pink}${CHART_ALPHA.area}`,
             fill: false,
             yAxisID: 'y',
         },
         {
             label: T("Resets per GCD"),
             data: rotations.map(r => calculateRotationStats(r.steps).resetsPerGCD),
-            borderColor: "rgba(54, 162, 235, 0.6)",
-            backgroundColor: "rgba(54, 162, 235, 0.2)",
+            borderColor: `${CHART_COLORS.cyan}${CHART_ALPHA.line}`,
+            backgroundColor: `${CHART_COLORS.cyan}${CHART_ALPHA.area}`,
             fill: false,
             yAxisID: 'y1',
         },
@@ -181,7 +181,7 @@ const createChartOptions = (theme: any, rotations: any[], calculateRotationStats
             mode: "index" as const,
             intersect: false,
             callbacks: {
-                label: function(context: any) {
+                label: (context: any) => {
                     const rotationIndex = context.dataIndex;
                     const rotation = rotations[rotationIndex];
                     const stats = calculateRotationStats(rotation.steps);
@@ -287,7 +287,7 @@ const RisingSunKickResets: React.FC<{ title: React.ReactNode; description: React
     
     const calculateRotationStats = useCallback((steps: spell[]) => {
         let totalHits = 0;
-        let totalGCDs = steps.length;
+        const totalGCDs = steps.length;
         
         if (steps.length === 0) {
             return DEFAULT_STATS;
@@ -306,10 +306,10 @@ const RisingSunKickResets: React.FC<{ title: React.ReactNode; description: React
             }
         });
         
-        const noResetChance = Math.pow(1 - totmResetChance, totalHits);
+        const noResetChance = (1 - totmResetChance) ** totalHits;
         const atLeastOneResetChance = 1 - noResetChance;
         const resetsPerGCD = atLeastOneResetChance / totalGCDs;
-        const attemptsChance = (1 - Math.pow(1 - atLeastOneResetChance, attempts));
+        const attemptsChance = (1 - (1 - atLeastOneResetChance) ** attempts);
         
         return {
             rotationResetChance: atLeastOneResetChance * 100,
@@ -318,7 +318,7 @@ const RisingSunKickResets: React.FC<{ title: React.ReactNode; description: React
             totalHits,
             totalGCDs
         };
-    }, [wayOfTheCrane, targets, attempts, totm.maxStacks, totmResetChance]);
+    }, [wayOfTheCrane, targets, attempts, totmResetChance]);
     
     const chartData = useMemo(() => 
         createChartData(rotations, calculateRotationStats), 
@@ -340,7 +340,7 @@ const RisingSunKickResets: React.FC<{ title: React.ReactNode; description: React
     };
     
     return (
-        <Container sx={{ display: "flex", flexDirection: "column", gap: "10px", alignItems: "center", justifyContent: "center" }}>
+        <Container sx={{ display: "flex", flexDirection: "column", gap: "12px", alignItems: "center", justifyContent: "center" }}>
             <PageHeader
                 title={title}
                 subtitle={description}
@@ -365,7 +365,7 @@ const RisingSunKickResets: React.FC<{ title: React.ReactNode; description: React
                                 <Box sx={{
                                     display: 'flex',
                                     flexDirection: 'column',
-                                    gap: 1.6,
+                                    gap: 1.5,
                                     width: '45%',
                                     alignItems: 'stretch'
                                 }}>

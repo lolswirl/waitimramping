@@ -1,5 +1,5 @@
-import { Popover, PopoverProps } from "@mui/material";
-import { BLUR } from "@components/Theme/tokens";
+import { Popover, type PopoverProps } from "@mui/material";
+import { BLUR, HAIRLINE } from "@components/Theme/tokens";
 
 export const GlassMenu = (props: PopoverProps) => {
     const { PaperProps, slotProps, ...otherProps } = props;
@@ -12,7 +12,7 @@ export const GlassMenu = (props: PopoverProps) => {
                     sx: {
                         backgroundColor: "rgba(0, 0, 0, 0.3) !important",
                         backdropFilter: BLUR.surface,
-                        border: "1px solid rgba(255,255,255,0.1)",
+                        border: `1px solid ${HAIRLINE}`,
                         boxShadow: "none",
                         maxHeight: 400,
                         width: 'fit-content',

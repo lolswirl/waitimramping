@@ -1,5 +1,6 @@
 ﻿"use client";
-import React, { useState, useMemo } from "react";
+import type React from "react";
+import { useState, useMemo } from "react";
 import { Bar } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from "chart.js";
 import { Box, Container, useTheme } from "@mui/material";
@@ -8,23 +9,24 @@ import PageHeader from "@components/PageHeader/PageHeader";
 import TalentsCard from "@components/TalentsCard/TalentsCard";
 import StatsCard, { Group, statsSummary, type StatsCardOptions } from "@components/StatsCard/StatsCard";
 import ConfigPanel from "@components/ConfigPanel/ConfigPanel";
-import { CONTENT_WIDTH } from "@components/Theme/tokens";
+import { CHART_ALPHA, CHART_COLORS, CONTENT_WIDTH } from "@components/Theme/tokens";
 
-import spell from "@data/spells/spell";
+import type spell from "@data/spells/spell";
 import TALENTS from "@data/specs/monk/mistweaver/talents";
 import SHARED from "@data/specs/monk/talents";
 import { CLASSES } from "@data/class";
 import { calculateSheilunsGiftBreakdown } from "@data/specs/monk/mistweaver/calcs/SheilunsGift";
-import { TalentMap } from "@data/shared/engine";
+import type { TalentMap } from "@data/shared/engine";
 
 import { T } from "@util/T";
 import { pluralize } from "@util/stringManipulation";
+import { useStoredStats } from "@hooks/useStoredStats";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const SheilunsGiftBreakdown: React.FC<{ title: React.ReactNode; description: React.ReactNode }> = ({ title, description }) => {
   const theme = useTheme();
-  
+
   const [selectedTalents, setSelectedTalents] = useState<TalentMap>(
     new Map<spell, boolean | number>([
       [TALENTS.INVIGORATING_MISTS, true],
@@ -50,35 +52,37 @@ const SheilunsGiftBreakdown: React.FC<{ title: React.ReactNode; description: Rea
     totalHp: 99690,
   });
 
+  const statsReady = useStoredStats(mistweaver, undefined, restored => setOptions(prev => ({ ...prev, ...restored })));
+
   const healingData = useMemo(() => {
     return calculateSheilunsGiftBreakdown({
       stats: options,
       talents: selectedTalents,
       corePassives: mistweaver.corePassives,
     });
-  }, [options, selectedTalents]);
+  }, [options, selectedTalents, mistweaver.corePassives]);
 
   const talentKey = Array.from(selectedTalents.entries())
     .map(([talent, enabled]) => `${talent.id}-${enabled}`)
     .join('_');
 
   const percentageChartData = useMemo(() => ({
-    labels: healingData.map(data => 
+    labels: healingData.map(data =>
       T(data.cloudCount + " " + pluralize(data.cloudCount, "Cloud"))
     ),
     datasets: [
       {
         label: T("Base Healing"),
         data: healingData.map(data => data.basePercent),
-        backgroundColor: "rgba(255, 99, 132, 0.8)",
-        borderColor: "rgba(255, 99, 132, 1)",
+        backgroundColor: `${CHART_COLORS.pink}${CHART_ALPHA.bar}`,
+        borderColor: CHART_COLORS.pink,
         borderWidth: 2,
       },
       {
         label: T("Cloud Healing"),
         data: healingData.map(data => data.cloudsPercent),
-        backgroundColor: "rgba(54, 162, 235, 0.8)",
-        borderColor: "rgba(54, 162, 235, 1)",
+        backgroundColor: `${CHART_COLORS.cyan}${CHART_ALPHA.bar}`,
+        borderColor: CHART_COLORS.cyan,
         borderWidth: 2,
       },
     ],
@@ -99,9 +103,7 @@ const SheilunsGiftBreakdown: React.FC<{ title: React.ReactNode; description: Rea
         mode: "index" as const,
         intersect: false,
         callbacks: {
-          label: function(context: any) {
-            return T(`${context.dataset.label}: ${context.parsed.y.toFixed(1)}%`);
-          }
+          label: (context: any) => T(`${context.dataset.label}: ${context.parsed.y.toFixed(1)}%`)
         }
       },
       legend: {
@@ -132,38 +134,36 @@ const SheilunsGiftBreakdown: React.FC<{ title: React.ReactNode; description: Rea
           color: theme.custom.chart.gridColor,
         },
         ticks: {
-          callback: function(value: any) {
-            return value + '%';
-          }
+          callback: (value: any) => value + '%'
         }
       },
     },
   }), [theme.custom.chart.gridColor]);
 
   const absoluteChartData = useMemo(() => ({
-    labels: healingData.map(data => 
+    labels: healingData.map(data =>
       T(data.cloudCount + " " + pluralize(data.cloudCount, "Cloud"))
     ),
     datasets: [
       {
         label: T("Main Target"),
         data: healingData.map(data => data.mainSpellpower),
-        backgroundColor: "rgba(255, 99, 132, 0.8)",
-        borderColor: "rgba(255, 99, 132, 1)",
+        backgroundColor: `${CHART_COLORS.pink}${CHART_ALPHA.bar}`,
+        borderColor: CHART_COLORS.pink,
         borderWidth: 2,
       },
       {
         label: T("Other Targets"),
         data: healingData.map(data => data.cloudsSpellpower),
-        backgroundColor: "rgba(54, 162, 235, 0.8)",
-        borderColor: "rgba(54, 162, 235, 1)",
+        backgroundColor: `${CHART_COLORS.cyan}${CHART_ALPHA.bar}`,
+        borderColor: CHART_COLORS.cyan,
         borderWidth: 2,
       },
       {
         label: T("Total Spellpower"),
         data: healingData.map(data => data.totalSpellpower),
-        backgroundColor: "rgba(75, 192, 192, 0.8)",
-        borderColor: "rgba(75, 192, 192, 1)",
+        backgroundColor: `${CHART_COLORS.green}${CHART_ALPHA.bar}`,
+        borderColor: CHART_COLORS.green,
         borderWidth: 2,
       },
     ],
@@ -184,9 +184,7 @@ const SheilunsGiftBreakdown: React.FC<{ title: React.ReactNode; description: Rea
         mode: "index" as const,
         intersect: false,
         callbacks: {
-          label: function(context: any) {
-            return T(`${context.dataset.label}: ${context.parsed.y.toFixed(0)}% Spellpower`);
-          },
+          label: (context: any) => T(`${context.dataset.label}: ${context.parsed.y.toFixed(0)}% Spellpower`),
         }
       },
       legend: {
@@ -218,7 +216,7 @@ const SheilunsGiftBreakdown: React.FC<{ title: React.ReactNode; description: Rea
   }), [theme.custom.chart.gridColor]);
 
   return (
-    <Container sx={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "center", justifyContent: "center" }}>
+    <Container sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center", justifyContent: "center" }}>
       <PageHeader
         title={title}
         subtitle={description}
@@ -231,8 +229,8 @@ const SheilunsGiftBreakdown: React.FC<{ title: React.ReactNode; description: Rea
           {
             key: "stats",
             title: "stats",
-            summary: statsSummary(options),
-            content: <StatsCard options={options} onOptionsChange={setOptions} spec={mistweaver} />,
+            summary: statsReady ? statsSummary(options) : "",
+            content: <StatsCard loading={!statsReady} options={options} onOptionsChange={setOptions} spec={mistweaver} defaults={{ totalHp: 99690 }} />,
           },
           {
             key: "talents",
@@ -258,7 +256,7 @@ const SheilunsGiftBreakdown: React.FC<{ title: React.ReactNode; description: Rea
         <Box sx={{ height: 500, width: "100%" }}>
           <Bar
             key={`absolute-${talentKey}`}
-            data={absoluteChartData} 
+            data={absoluteChartData}
             options={absoluteChartOptions}
             redraw={true}
           />
@@ -269,7 +267,7 @@ const SheilunsGiftBreakdown: React.FC<{ title: React.ReactNode; description: Rea
         <Box sx={{ height: 500, width: "100%" }}>
           <Bar
             key={`percentage-${talentKey}`}
-            data={percentageChartData} 
+            data={percentageChartData}
             options={percentageChartOptions}
             redraw={true}
           />

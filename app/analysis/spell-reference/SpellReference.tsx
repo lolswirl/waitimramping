@@ -1,5 +1,5 @@
 "use client";
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useCallback, useState, useMemo, useEffect } from "react";
 import {
   Box,
   Container,
@@ -7,8 +7,8 @@ import {
   useMediaQuery,
   useTheme,
 } from "@mui/material";
-import { GlassTooltip } from "@components/Glass";
-import SwirlTable, { SwirlColumn } from "@components/SwirlTable/SwirlTable";
+import { GlassTooltip, GlassTooltipRule } from "@components/Glass";
+import SwirlTable, { type SwirlColumn } from "@components/SwirlTable/SwirlTable";
 
 import PageHeader from "@components/PageHeader/PageHeader";
 import StatsCard, { Group, statsSummary, type StatsCardOptions } from "@components/StatsCard/StatsCard";
@@ -16,17 +16,19 @@ import ConfigPanel from "@components/ConfigPanel/ConfigPanel";
 import { CONTENT_WIDTH, FONT, HAIRLINE, ICON, RADIUS } from "@components/Theme/tokens";
 import { SearchChip, SelectChip, SpecChip } from "@components/FilterChips/FilterChips";
 
-import spell, { CATEGORY, CATEGORY_COLORS, calculateCastTime } from "@data/spells/spell";
+import type spell from "@data/spells/spell";
+import { CATEGORY, CATEGORY_COLORS, calculateCastTime } from "@data/spells/spell";
 import { formatNumber, formatPercent } from "@util/stringManipulation";
-import { specialization } from "@data/class";
+import type { specialization } from "@data/class";
 import { useSpec } from "@context/SpecContext";
-import { Player, SpellModifier, TalentMap, isTalentEnabled } from "@data/shared/engine";
+import { type Player, type SpellModifier, type TalentMap, isTalentEnabled } from "@data/shared/engine";
 import { getSpecEngine } from "@data/shared/specEngines";
 import type { HeroTree } from "@data/heroTalents";
 import TalentsCard from "@components/TalentsCard/TalentsCard";
 import HeroTalentsCard from "@components/TalentsCard/HeroTalentsCard";
 
 import SpellButton from "@components/SpellButtons/SpellButton";
+import { useStoredStats } from "@hooks/useStoredStats";
 
 
 type SpellRow = {
@@ -155,8 +157,6 @@ const numeric = { fontVariantNumeric: "tabular-nums", whiteSpace: "nowrap" };
 
 const formatMultiplier = (multiplier: number) => `×${parseFloat(multiplier.toFixed(3))}`;
 
-const tooltipRule = <Box sx={{ gridColumn: "1 / -1", height: "1px", backgroundColor: HAIRLINE, my: 0.25 }} />;
-
 const dash = <Typography variant="body2" color="text.disabled">—</Typography>;
 
 const EmptyMessage: React.FC<{ message: string; hint: string }> = ({ message, hint }) => (
@@ -179,6 +179,7 @@ const SpellReference: React.FC<{ title: React.ReactNode; description: React.Reac
 
   const { spec, setSpec } = useSpec();
   const [stats, setStats] = useState<StatsCardOptions>({ ...spec.stats });
+  const statsReady = useStoredStats(spec, undefined, restored => setStats(prev => ({ ...prev, ...restored })));
   const [specTalents, setSpecTalents] = useState<TalentMap>(spec.defaultTalents?.spec ?? new Map());
   const [heroTalents, setHeroTalents] = useState(spec.defaultTalents?.hero ?? new Map<spell, boolean>());
   const [classTalents, setClassTalents] = useState<TalentMap>(spec.defaultTalents?.class ?? new Map());
@@ -191,15 +192,15 @@ const SpellReference: React.FC<{ title: React.ReactNode; description: React.Reac
     [specTalents, heroTalents, classTalents, tierSet]
   );
 
-  const resetConfig = (target: specialization) => {
+  const resetConfig = useCallback((target: specialization) => {
     setStats({ ...target.stats });
     setSpecTalents(target.defaultTalents?.spec ?? new Map());
     setHeroTalents(target.defaultTalents?.hero ?? new Map());
     setClassTalents(target.defaultTalents?.class ?? new Map());
     setTierSet(target.tierSet ?? new Map());
-  };
+  }, []);
 
-  useEffect(() => resetConfig(spec), [spec]);
+  useEffect(() => resetConfig(spec), [spec, resetConfig]);
 
   const allSpells = useMemo(() => [
     ...Object.values(spec.spells),
@@ -213,7 +214,7 @@ const SpellReference: React.FC<{ title: React.ReactNode; description: React.Reac
       if (enabled && talent.heroTalent) activeTrees.add(talent.heroTalent);
     }
     return allSpells.flatMap(s => expandRows(s, player, spec.key, activeTrees));
-  }, [spec, allSpells, stats.intellect, stats.haste, stats.crit, stats.versatility, stats.mastery, stats.totalHp, talents, heroTalents]);
+  }, [spec, allSpells, stats, talents, heroTalents]);
 
   const visibleRows = useMemo(() => {
     const query = search.trim().toLowerCase();
@@ -296,14 +297,14 @@ const SpellReference: React.FC<{ title: React.ReactNode; description: React.Reac
               <Box sx={{ display: "grid", gridTemplateColumns: "auto auto", columnGap: 1.5, rowGap: 0.25 }}>
                 <Typography variant="caption" color="text.secondary">base</Typography>
                 <Typography variant="caption" align="right" sx={numeric}>{formatPercent(row.baseSpCoeff)}</Typography>
-                {tooltipRule}
+                <GlassTooltipRule />
                 {row.modifiers.map((m, i) => (
                   <React.Fragment key={i}>
                     <Typography variant="caption" color="text.secondary">{m.label.toLowerCase()}</Typography>
                     <Typography variant="caption" align="right" sx={numeric}>{formatMultiplier(m.multiplier)}</Typography>
                   </React.Fragment>
                 ))}
-                {tooltipRule}
+                <GlassTooltipRule />
                 <Typography variant="caption" color="text.secondary">total multiplier</Typography>
                 <Typography variant="caption" align="right" sx={numeric}>{formatMultiplier(totalMultiplier)}</Typography>
                 <Typography variant="caption" fontWeight="bold">effective</Typography>
@@ -344,8 +345,11 @@ const SpellReference: React.FC<{ title: React.ReactNode; description: React.Reac
   const mobileHidden = ["cast", "baseSp"];
 
   return (
-    <Container sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center" }}>
-      <PageHeader title={title} subtitle={description} marginBottom={0} />
+    <Container sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center", justifyContent: "center" }}>
+      <PageHeader
+        title={title}
+        subtitle={description}
+      />
 
       <ConfigPanel
         sx={{ maxWidth: CONTENT_WIDTH.wide }}
@@ -356,8 +360,8 @@ const SpellReference: React.FC<{ title: React.ReactNode; description: React.Reac
           {
             key: "stats",
             title: "stats",
-            summary: statsSummary(stats),
-            content: <StatsCard options={stats} onOptionsChange={setStats} spec={spec} />,
+            summary: statsReady ? statsSummary(stats) : "",
+            content: <StatsCard loading={!statsReady} options={stats} onOptionsChange={setStats} spec={spec} />,
           },
           ...(specTalents.size > 0 || heroTalents.size > 0 || classTalents.size > 0 || tierSet.size > 0 ? [{
             key: "talents",

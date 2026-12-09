@@ -1,4 +1,18 @@
+import { motion } from "./motion";
 import { RAINBOW_COLORS } from "@components/Buttons/RainbowCard";
+
+// one typeface site wide: headings inherit it, the system monospace is only for numbers
+export const HEADING_FONT = "inherit";
+export const MONO_FONT = "monospace";
+
+// approved dark surfaces
+export const SURFACE = {
+    base: "#121212",
+    raised: "#171717",
+    overlay: "#272727",
+};
+
+export { EASE } from "./motion";
 
 export const HAIRLINE = "rgba(255,255,255,0.10)";
 export const HAIRLINE_SOFT = "rgba(255,255,255,0.05)";
@@ -15,14 +29,14 @@ export const BLUR = {
     bar: "blur(12px)",
 };
 
-// 1.25 ratio steps
+// every size lands on the Tailwind type scale (12, 14, 16, 18, 20, 24, 30)
 export const FONT = {
-    display: "2rem",
+    display: "1.875rem",
     heading: "1.5rem",
     subhead: "1.125rem",
     body: "0.875rem",
-    small: "0.78rem",
-    micro: "0.7rem",
+    small: "0.75rem",
+    micro: "0.75rem",
 };
 
 // spell icons are the layout's basic unit
@@ -68,7 +82,20 @@ export const SECTIONS: Section[] = [
     { key: "bugs", label: "Bugs", path: "/bugs", color: RAINBOW_COLORS[4] },
 ];
 
-export const CHART_COLORS = ["#3b82f6", "#d97706", "#f43f5e", "#15803d", "#a855f7"];
+// chart series reuse the rainbow accents; alpha suffixes are hex bytes appended to a color
+export const CHART_COLORS = {
+    cyan: RAINBOW_COLORS[0],
+    green: RAINBOW_COLORS[1],
+    gold: RAINBOW_COLORS[2],
+    pink: RAINBOW_COLORS[3],
+    lavender: RAINBOW_COLORS[4],
+};
+
+export const CHART_ALPHA = {
+    bar: "d9",
+    line: "99",
+    area: "33",
+};
 
 export const sectionForPath = (pathname: string | null): Section => {
     if (!pathname || pathname === "/") return SECTIONS[0];
@@ -95,7 +122,7 @@ export const tintedControl = (accent: string, selected = false) => ({
     border: "1px solid",
     borderColor: selected ? accent : accent + TINT.restBorder,
     borderRadius: `${RADIUS.control}px`,
-    transition: "border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease",
+    transition: motion("border-color", "background-color", "color"),
     "&:hover": { borderColor: accent },
 });
 

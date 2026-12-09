@@ -1,23 +1,28 @@
 "use client";
 import React, { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
-import { Container, Typography, Box, Grid, useTheme } from "@mui/material";
+import { Container, Typography, Box, Grid, useTheme, useMediaQuery } from "@mui/material";
 
 import PageHeader from "@components/PageHeader/PageHeader";
 import { T } from "@util/T";
-import { formatDate, getCapsMode } from "@util/stringManipulation";
+import { getCapsMode } from "@util/stringManipulation";
 import RainbowCard from "@components/Buttons/RainbowCard";
 import { GlassTooltip } from "@components/Glass";
 
-import { analysisPages, AnalysisPage } from "../AnalysisPages";
+import { analysisPages, type AnalysisPage } from "../AnalysisPages";
 import { extractTextFromReactNode } from "@util/extractTextFromReactNode";
-import { FONT } from "@components/Theme/tokens";
+import { FONT, HAIRLINE } from "@components/Theme/tokens";
+import { MONO_FONT } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
 
 const AnalysisCard: React.FC<{ tool: AnalysisPage; isOutdated: boolean }> = ({ tool, isOutdated }) => {
-    const [hovered, setHovered] = useState(false);
+    const [hoverState, setHovered] = useState(false);
+    const noHover = useMediaQuery("(hover: none)");
+    const hovered = hoverState || noHover;
     const descRef = React.useRef<HTMLDivElement>(null);
     const [descHeight, setDescHeight] = React.useState(48);
 
+    // biome-ignore lint/correctness/useExhaustiveDependencies: re-measure whenever the description text changes
     React.useLayoutEffect(() => {
         if (descRef.current) {
             const prev = descRef.current.style.transform;
@@ -57,7 +62,7 @@ const AnalysisCard: React.FC<{ tool: AnalysisPage; isOutdated: boolean }> = ({ t
                         backgroundPosition: "center",
                         filter: "blur(0.5px)",
                         opacity: 0.8,
-                        transition: "transform 0.3s ease",
+                        transition: motion("transform"),
                     }} />
 
                     {/* gradient */}
@@ -66,7 +71,7 @@ const AnalysisCard: React.FC<{ tool: AnalysisPage; isOutdated: boolean }> = ({ t
                         background: hovered
                             ? "linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.4) 100%)"
                             : "linear-gradient(to top, rgba(0,0,0,0.6) 0%, rgba(0,0,0,0) 55%)",
-                        transition: "background 0.3s ease",
+                        transition: motion("background"),
                     }} />
 
                     {/* outdated badge */}
@@ -79,34 +84,22 @@ const AnalysisCard: React.FC<{ tool: AnalysisPage; isOutdated: boolean }> = ({ t
                                 position: "absolute", top: "50%", left: "50%",
                                 transform: "translate(-50%, -50%)",
                                 backgroundColor: "error.main", backdropFilter: "blur(8px)",
-                                color: "white", px: 1.5, py: 0.75, borderRadius: 2,
+                                color: "white", px: 1.5, py: 0.5, borderRadius: 2,
                                 fontSize: FONT.body, fontWeight: 600, letterSpacing: "0.05em",
                                 textTransform: getCapsMode() ? "none" : "lowercase",
                                 boxShadow: "0 4px 12px rgba(0,0,0,0.3)",
-                                border: "2px solid rgba(255,255,255,0.1)", zIndex: 2, cursor: "help",
+                                border: `2px solid ${HAIRLINE}`, zIndex: 2, cursor: "help",
                             }}>
                                 Outdated
                             </Box>
                         </GlassTooltip>
                     )}
 
-                    {/* date badge */}
-                    <Box sx={{
-                        position: "absolute", top: 8, right: 8,
-                        backgroundColor: "rgba(0,0,0,0.45)", backdropFilter: "blur(8px)",
-                        color: "rgba(255,255,255,0.8)", px: 1.25, py: 0.4, borderRadius: 1,
-                        fontSize: FONT.micro, fontWeight: 500, letterSpacing: "0.02em",
-                        textTransform: getCapsMode() ? "none" : "lowercase",
-                        border: "1px solid rgba(255,255,255,0.1)",
-                    }}>
-                        {formatDate(tool.createdDate)}
-                    </Box>
-
                     {/* title — shifts up by description height on hover */}
                     <Box sx={{
                         position: "absolute", bottom: 0, left: 0, right: 0, px: 1.5, pb: 1.5,
                         transform: hovered ? `translateY(-${descHeight - 12}px)` : "translateY(0)",
-                        transition: "transform 0.3s ease",
+                        transition: motion("transform"),
                         willChange: "transform",
                     }}>
                         <Typography variant="body1" component="div" fontWeight="bold" color="white" sx={{ lineHeight: 1.3 }}>
@@ -120,7 +113,7 @@ const AnalysisCard: React.FC<{ tool: AnalysisPage; isOutdated: boolean }> = ({ t
                             position: "absolute", bottom: 0, left: 0, right: 0, px: 1.5, pb: 1.5,
                             transform: hovered ? "translateY(0)" : "translateY(200px)",
                             opacity: hovered ? 1 : 0,
-                            transition: "transform 0.3s ease, opacity 0.2s ease",
+                            transition: motion("transform", "opacity"),
                             willChange: "transform",
                         }}
                     >
@@ -150,7 +143,7 @@ const FilterChip: React.FC<{ label: string; active?: boolean; accent: string; on
             display: "inline-flex",
             alignItems: "center",
             px: 1.5,
-            py: 0.75,
+            py: 0.5,
             borderRadius: 1,
             border: "1px solid",
             borderColor: active ? accent : "divider",
@@ -158,11 +151,11 @@ const FilterChip: React.FC<{ label: string; active?: boolean; accent: string; on
             cursor: "pointer",
             userSelect: "none",
             whiteSpace: "nowrap",
-            transition: "border-color 0.15s ease, background-color 0.15s ease",
+            transition: motion("border-color", "background-color"),
             "&:hover": { borderColor: accent + "88" },
         }}
     >
-        <Typography component="span" sx={{ fontSize: FONT.small, fontFamily: "monospace", color: "text.primary" }}>
+        <Typography component="span" sx={{ fontSize: FONT.small, fontFamily: MONO_FONT, color: "text.primary" }}>
             {T(label)}
         </Typography>
     </Box>
@@ -211,9 +204,6 @@ const Analysis: React.FC<{ title: string; description: string }> = ({ title, des
 
             <Box sx={{ mb: 1 }}>
                 <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
-                    <Typography sx={{ fontSize: FONT.micro, fontWeight: 700, letterSpacing: 0.5, color: "text.disabled" }}>
-                        filter
-                    </Typography>
                     <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap", flexGrow: 1 }}>
                         {allTags.map((tag) => (
                             <FilterChip
@@ -240,7 +230,7 @@ const Analysis: React.FC<{ title: string; description: string }> = ({ title, des
                 </Box>
             </Box>
 
-            <Grid container spacing={3}>
+            <Grid container spacing={2}>
                 {displayedPages.map((tool) => (
                     <Grid size={{ xs: 12, sm: 6, md: 4 }} key={tool.path}>
                         <AnalysisCard tool={tool} isOutdated={isOutdated(tool)} />

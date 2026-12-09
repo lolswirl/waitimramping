@@ -1,14 +1,16 @@
 "use client";
-import React, { useState } from 'react';
+import type React from 'react';
+import { useState } from 'react';
 import { FormControl, InputLabel, MenuItem, Box, MenuList } from '@mui/material';
 import Select from '@mui/material/Select';
 import { GlassMenu } from '@components/Glass';
 
 import SpecDisplay from "@components/SpecializationSelect/SpecDisplay";
 
-import { specialization, getSpecs, getSpecializationByKey } from '@data/class';
-import { KeyboardArrowDown } from '@mui/icons-material';
-import { BLUR, FIELD_HEIGHT, FONT } from "@components/Theme/tokens";
+import { type specialization, getSpecs, getSpecializationByKey } from '@data/class';
+import { KeyboardArrowDown } from "@components/Icons";
+import { BLUR, FIELD_HEIGHT, FONT, HAIRLINE } from "@components/Theme/tokens";
+import { motion } from "@components/Theme/motion";
 
 interface SpecializationSelectProps {
   selectedSpec: specialization;
@@ -63,18 +65,18 @@ const SpecializationSelect: React.FC<SpecializationSelectProps> = ({
             borderRadius: 1,
             color: 'text.primary',
             fontSize: FONT.small,
-            transition: 'border-color 0.2s ease',
+            transition: motion("border-color"),
             '&:hover': { borderColor: 'text.secondary' },
           } : {
             cursor: 'pointer',
             display: 'inline-flex',
             alignItems: 'center',
-            transition: 'transform 0.15s ease',
+            transition: motion("transform"),
             '&:hover': { transform: 'scale(1.06)' },
           }}
         >
           <SpecDisplay spec={selectedSpec} short={!withLabel} />
-          {withLabel && <KeyboardArrowDown sx={{ fontSize: 18, opacity: 0.5, transition: 'transform 0.2s ease', transform: open ? 'rotate(90deg)' : 'none' }} />}
+          {withLabel && <KeyboardArrowDown sx={{ fontSize: 18, opacity: 0.5, transition: motion("transform"), transform: open ? 'rotate(90deg)' : 'none' }} />}
         </Box>
         
         <GlassMenu
@@ -133,7 +135,7 @@ const SpecializationSelect: React.FC<SpecializationSelectProps> = ({
               sx: {
                 backgroundColor: "rgba(0, 0, 0, 0.3) !important",
                 backdropFilter: BLUR.surface,
-                border: "1px solid rgba(255,255,255,0.1)",
+                border: `1px solid ${HAIRLINE}`,
                 boxShadow: "none",
                 maxHeight: 400,
                 borderRadius: 1,

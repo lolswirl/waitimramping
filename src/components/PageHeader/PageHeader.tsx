@@ -1,4 +1,4 @@
-import React from 'react';
+import type React from 'react';
 import { Typography, Box } from '@mui/material';
 import { RAINBOW_GRADIENT } from '@components/Buttons/RainbowCard';
 import { T } from '@util/T';
@@ -70,7 +70,7 @@ const PageHeader: React.FC<PageHeaderProps> = ({
                 <Box sx={{ flexShrink: 0 }}>
                     <Typography
                         variant="h1"
-                        sx={{ fontWeight: "bold", fontSize: "2em", color: "text.primary", lineHeight: 1.2, mb: 0.4 }}
+                        sx={{ fontWeight: "bold", fontSize: "1.875rem", color: "text.primary", lineHeight: 1.2, mb: 0.5 }}
                     >
                         {title}
                     </Typography>

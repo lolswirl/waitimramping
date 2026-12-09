@@ -1,10 +1,11 @@
 "use client";
-import React, { useEffect, useState } from "react";
+import type React from "react";
+import { useEffect, useState } from "react";
 import { useTheme } from "@mui/material";
 
 import { iconLocalUrl, iconFallbackUrl, wowheadSpellUrl } from "@util/wowhead";
 import { ICON, RADIUS } from "@components/Theme/tokens";
-import { T } from "@util/T";
+import { motion } from "@components/Theme/motion";
 
 interface IconButtonBaseProps {
     icon: string;
@@ -55,7 +56,7 @@ const IconButtonBase: React.FC<IconButtonBaseProps> = ({
         padding: 0,
         borderRadius: `${RADIUS.control}px`,
         overflow: "hidden",
-        transition: "transform 0.15s ease",
+        transition: motion("transform"),
         border: `1px solid ${theme.palette.divider}`,
         transform: isHovered ? "scale(1.06)" : "scale(1)",
         backgroundColor: "transparent",

@@ -1,5 +1,6 @@
 "use client";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { Bar } from "react-chartjs-2";
 import { Chart as ChartJS, CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend } from "chart.js";
 import { Box, Container, useTheme } from "@mui/material";
@@ -8,13 +9,13 @@ import PageHeader from "@components/PageHeader/PageHeader";
 import TalentsCard from "@components/TalentsCard/TalentsCard";
 import ConfigPanel from "@components/ConfigPanel/ConfigPanel";
 import { Group } from "@components/StatsCard/StatsCard";
-import { CONTENT_WIDTH } from "@components/Theme/tokens";
+import { CHART_ALPHA, CHART_COLORS, CONTENT_WIDTH } from "@components/Theme/tokens";
 
-import spell from "@data/spells/spell";
+import type spell from "@data/spells/spell";
 import SPELLS from "@data/spells";
 import TALENTS from "@data/specs/monk/mistweaver/talents";
 import { CLASSES } from "@data/class";
-import { calculateAncientTeachingsData, calculateGustOfMists, calculateSpellHealing, Player } from "@data/specs/monk/mistweaver/calcs";
+import { calculateAncientTeachingsData, calculateGustOfMists, calculateSpellHealing, type Player } from "@data/specs/monk/mistweaver/calcs";
 import MISTWEAVER_DEFAULT_TALENTS from "@data/specs/monk/mistweaver/defaultTalents";
 
 import { T } from "@util/T";
@@ -103,7 +104,7 @@ const HarmonicSurge: React.FC<{ title: string; description: string }> = ({ title
     const jadeEmpowermentChain = jadeEmpowermentIncrease * jadeEmpowerment.effects.chainVal;
     const jeSpellpowerCalc = (value: number) => cjlSpCoeff * value;
     const jeValues = Array.from({ length: 5 }, (_, i) => i + 1);
-    let jeSpellpowers = jeValues.map(value => jeSpellpowerCalc(jadeEmpowermentIncrease + (value - 1) * jadeEmpowermentChain));
+    const jeSpellpowers = jeValues.map(value => jeSpellpowerCalc(jadeEmpowermentIncrease + (value - 1) * jadeEmpowermentChain));
 
     const harmonicSurge = TALENTS.HARMONIC_SURGE;
     const harmonicSurgeHealing = calculateSpellHealing(harmonicSurge, player);
@@ -117,7 +118,7 @@ const HarmonicSurge: React.FC<{ title: string; description: string }> = ({ title
         total: number;
     };
     const abilityData: AbilityDatum[] = [];
-    
+
     abilityData.push({
         label: T(SPELLS.TIGER_PALM.name),
         ancientTeachings: tigerPalmHealing,
@@ -187,22 +188,22 @@ const HarmonicSurge: React.FC<{ title: string; description: string }> = ({ title
         {
             label: T(TALENTS.ANCIENT_TEACHINGS.name),
             data: ancientTeachingsData,
-            backgroundColor: "rgba(255, 169, 32, 0.8)",
-            borderColor: "rgba(255, 177, 51, 1)",
+            backgroundColor: `${CHART_COLORS.gold}${CHART_ALPHA.bar}`,
+            borderColor: CHART_COLORS.gold,
             borderWidth: 1,
         },
         {
             label: T(TALENTS.HARMONIC_SURGE.name),
             data: harmonicSurgeData,
-            backgroundColor: "rgba(153, 102, 255, 0.8)",
-            borderColor: "rgba(153, 102, 255, 1)",
+            backgroundColor: `${CHART_COLORS.lavender}${CHART_ALPHA.bar}`,
+            borderColor: CHART_COLORS.lavender,
             borderWidth: 1,
         },
         {
             label: T(TALENTS.GUST_OF_MISTS.name),
             data: normalGOMData,
-            backgroundColor: "rgba(118, 201, 167, 0.8)",
-            borderColor: "rgba(118, 201, 167, 1)",
+            backgroundColor: `${CHART_COLORS.green}${CHART_ALPHA.bar}`,
+            borderColor: CHART_COLORS.green,
             borderWidth: 1,
         },
     ];
@@ -211,8 +212,8 @@ const HarmonicSurge: React.FC<{ title: string; description: string }> = ({ title
         datasets.push({
             label: T(SPELLS.CHI_JI.name),
             data: chiJiGustData,
-            backgroundColor: "rgba(216, 91, 38, 0.8)",
-            borderColor: "rgba(216, 91, 38, 1)",
+            backgroundColor: `${CHART_COLORS.cyan}${CHART_ALPHA.bar}`,
+            borderColor: CHART_COLORS.cyan,
             borderWidth: 1,
         });
     }
@@ -252,11 +253,11 @@ const HarmonicSurge: React.FC<{ title: string; description: string }> = ({ title
                 mode: "index" as const,
                 intersect: false,
                 callbacks: {
-                    label: function(context: any) {
+                    label: (context: any) => {
                         const value = context.parsed.y.toFixed(2);
                         return ` ${context.dataset.label}: ${value}%`;
                     },
-                    afterBody: function(context: any) {
+                    afterBody: (context: any) => {
                         const dataIndex = context[0].dataIndex;
                         let total = 0;
                         context.forEach((item: any) => {
@@ -282,7 +283,7 @@ const HarmonicSurge: React.FC<{ title: string; description: string }> = ({ title
     };
 
     return (
-        <Container sx={{ display: "flex", flexDirection: "column", gap: 2, alignItems: "center", justifyContent: "center" }}>
+        <Container sx={{ display: "flex", flexDirection: "column", gap: 1, alignItems: "center", justifyContent: "center" }}>
             <PageHeader
                 title={title}
                 subtitle={description}
@@ -300,7 +301,7 @@ const HarmonicSurge: React.FC<{ title: string; description: string }> = ({ title
                                 <TalentsCard
                                     label="Talents"
                                     options={new Map(VISIBLE_TALENTS.map(t => [t, selectedTalents.get(t) ?? false]))}
-                                    color={"#9966ff"}
+                                    color={CHART_COLORS.lavender}
                                     onChange={handleTalentChange}
                                 />
                             </Group>
@@ -308,7 +309,7 @@ const HarmonicSurge: React.FC<{ title: string; description: string }> = ({ title
                     },
                 ]}
             />
-            
+
             <Box sx={{ height: 600, width: "100%", display: "flex", justifyContent: "center" }}>
                 <Bar data={chartData} options={chartOptions} />
             </Box>

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import type React from "react";
 import {
     Dialog,
     DialogContent,
@@ -8,9 +8,8 @@ import {
 } from "@mui/material";
 import EmpowerLevelButtons from "./EmpowerLevel";
 import SpellButton from "@components/SpellButtons/SpellButton";
-import { T } from "@util/T";
 import type spell from "@data/spells/spell";
-import { BLUR } from "@components/Theme/tokens";
+import { BLUR, HAIRLINE } from "@components/Theme/tokens";
 
 interface EmpowerLevelDialogProps {
     open: boolean;
@@ -45,7 +44,7 @@ const EmpowerLevelDialog: React.FC<EmpowerLevelDialogProps> = ({
                     borderRadius: 1,
                     width: 'auto',
                     backgroundColor: "rgba(26, 26, 26, 0.2)",
-                    border: "1px solid rgba(255,255,255,0.1)",
+                    border: `1px solid ${HAIRLINE}`,
                     boxShadow: "0 12px 40px rgba(0,0,0,0.2)",
                     overflow: "hidden",
                 },
@@ -60,7 +59,7 @@ const EmpowerLevelDialog: React.FC<EmpowerLevelDialogProps> = ({
             <DialogContent
                 sx={{
                     p: 2,
-                    backgroundColor: "rgba(18, 18, 18, 0.6)",
+                    backgroundColor: "rgba(24, 24, 24, 0.6)",
                     color: "white",
                 }}
             >

@@ -1,5 +1,6 @@
 ﻿"use client";
-import React, { useState } from "react";
+import type React from "react";
+import { useState } from "react";
 import { Bar } from "react-chartjs-2";
 import {
     Chart as ChartJS,
@@ -16,12 +17,13 @@ import PageHeader from "@components/PageHeader/PageHeader";
 import TalentsCard from "@components/TalentsCard/TalentsCard";
 import ConfigPanel from "@components/ConfigPanel/ConfigPanel";
 import { Group } from "@components/StatsCard/StatsCard";
-import { CONTENT_WIDTH } from "@components/Theme/tokens";
-import spell, { calcSpellpower } from "@data/spells/spell";
+import { CHART_ALPHA, CHART_COLORS, CONTENT_WIDTH } from "@components/Theme/tokens";
+import type spell from "@data/spells/spell";
+import { calcSpellpower } from "@data/spells/spell";
 import SPELLS from "@data/spells";
 import TALENTS from "@data/specs/monk/mistweaver/talents";
 import { CLASSES } from "@data/class";
-import { calculateSpellHealing, calculateAncientTeachingsData, Player } from "@data/specs/monk/mistweaver/calcs";
+import { calculateSpellHealing, calculateAncientTeachingsData, type Player } from "@data/specs/monk/mistweaver/calcs";
 import { T } from "@util/T";
 import { pluralize } from "@util/stringManipulation";
 
@@ -54,20 +56,20 @@ const Conduit: React.FC<{ title: React.ReactNode; description: React.ReactNode }
 
     const colorMap = {
         jade: {
-            backgroundColor: "rgba(54, 162, 235, 0.8)",
-            borderColor: "rgba(54, 162, 235, 1)",
+            backgroundColor: `${CHART_COLORS.cyan}${CHART_ALPHA.bar}`,
+            borderColor: CHART_COLORS.cyan,
         },
         sheilun: {
-            backgroundColor: "rgba(255, 99, 132, 0.8)",
-            borderColor: "rgba(255, 99, 132, 1)",
+            backgroundColor: `${CHART_COLORS.pink}${CHART_ALPHA.bar}`,
+            borderColor: CHART_COLORS.pink,
         },
         conduit: {
-            backgroundColor: "rgba(75, 192, 192, 0.8)",
-            borderColor: "rgba(75, 192, 192, 1)",
+            backgroundColor: `${CHART_COLORS.green}${CHART_ALPHA.bar}`,
+            borderColor: CHART_COLORS.green,
         },
         unity: {
-            backgroundColor: "rgba(250, 247, 153, 0.8)",
-            borderColor: "rgba(250, 247, 153, 1)",
+            backgroundColor: `${CHART_COLORS.gold}${CHART_ALPHA.bar}`,
+            borderColor: CHART_COLORS.gold,
         },
     };
 
@@ -115,18 +117,18 @@ const Conduit: React.FC<{ title: React.ReactNode; description: React.ReactNode }
 
     const calculateSheilunSpellpower = (stacks: number) => {
         const healingPerTarget = sheilunBaseHealing + (sheilunHealingPerStack * stacks);
-        
+
         const mainTargetHealing = healingPerTarget * (1 + sheilunMainTargetIncrease);
-        
+
         const emperorsFavorMultiplier = selectedTalents.get(emperorsFavor)
             ? emperorsFavor.effects?.increase
             : 1;
-        
+
         const finalMainTargetHealing = mainTargetHealing * emperorsFavorMultiplier;
         const otherTargetsHealing = healingPerTarget * (sheilunTargetsHit - 1);
-        
+
         const totalHealing = finalMainTargetHealing + otherTargetsHealing;
-        
+
         return calcSpellpower(totalHealing, intellect);
     };
 
@@ -146,7 +148,7 @@ const Conduit: React.FC<{ title: React.ReactNode; description: React.ReactNode }
     const jeSpellpowers = jeValues.map((value) => jeSpellpowerCalc(value));
 
     const xValues = Array.from({ length: sheilunMaxStacks + 1 }, (_, i) => i);
-    const sheilunSpellpowers = xValues.map((stacks) => 
+    const sheilunSpellpowers = xValues.map((stacks) =>
         calculateSheilunSpellpower(stacks)
     );
 
@@ -228,7 +230,7 @@ const Conduit: React.FC<{ title: React.ReactNode; description: React.ReactNode }
                 mode: "index" as const,
                 intersect: false,
                 callbacks: {
-                    afterBody: function (context: any) {
+                    afterBody: (context: any) => {
                         // fill in total sp% for conduit + unity within
                         const index = context[0].dataIndex;
                         const ability = sortedAbilities[index];
@@ -244,7 +246,7 @@ const Conduit: React.FC<{ title: React.ReactNode; description: React.ReactNode }
 
                         return [];
                     },
-                    label: function (context: any) {
+                    label: (context: any) => {
                         // dont show unity within tooltip value if its not conduit!!!
                         const ability = sortedAbilities[context.dataIndex];
 
@@ -306,7 +308,7 @@ const Conduit: React.FC<{ title: React.ReactNode; description: React.ReactNode }
             sx={{
                 display: "flex",
                 flexDirection: "column",
-                gap: 2,
+                gap: 1,
                 alignItems: "center",
                 justifyContent: "center",
             }}
@@ -324,7 +326,7 @@ const Conduit: React.FC<{ title: React.ReactNode; description: React.ReactNode }
                                 <TalentsCard
                                     label="Talents"
                                     options={selectedTalents}
-                                    color={"#4bc0c0"}
+                                    color={CHART_COLORS.green}
                                     onChange={handleTalentChange}
                                 />
                             </Group>

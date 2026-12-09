@@ -1,5 +1,11 @@
 @import "../src/styles/wowheadRestyle.css";
 
+/* mirrors src/components/Theme/motion.ts for plain css */
+:root {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-hover: 0.3s;
+}
+
 html, body {
   height: 100%;
   margin: 0;
@@ -7,7 +13,7 @@ html, body {
 }
 
 body {
-  min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   flex-direction: column;
 }
@@ -39,4 +45,72 @@ main {
 
 *::-webkit-scrollbar-thumb:hover {
   background: rgba(128, 128, 128, 0.6);
+}
+
+/* headings balance, body copy avoids orphaned words */
+h1, h2, h3, h4, h5, h6 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* numbers line up in tables and answers */
+td, th, code {
+  font-variant-numeric: tabular-nums;
+}
+
+/* visible keyboard focus everywhere, including plain links and inputs */
+:focus-visible {
+  outline: 2px solid #7ee5ff;
+  outline-offset: 2px;
+}
+
+main:focus {
+  outline: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: -64px;
+  left: 16px;
+  z-index: 2000;
+  padding: 8px 12px;
+  border-radius: 4px;
+  background: #171717;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  text-decoration: none;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  transition: top var(--duration-hover) var(--ease);
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+/* scroll reveal (see Reveal.tsx); never hide content when scripts are off */
+@media (scripting: none) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+/* reduced motion keeps the opacity fade and drops movement and blur */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.reveal), *:not(.reveal)::before, *:not(.reveal)::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal {
+    transform: none !important;
+    filter: none !important;
+  }
 }

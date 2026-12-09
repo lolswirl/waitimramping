@@ -1,7 +1,9 @@
 ﻿"use client";
-import React, { useState, useEffect } from "react";
-import { Box, useTheme, Card, Divider, Grid } from "@mui/material";
-import { Refresh } from "@mui/icons-material";
+import type React from "react";
+import { useState, useEffect } from "react";
+import { v4 as uuidv4 } from "uuid";
+import { Box, Card, Divider, Grid } from "@mui/material";
+import { Refresh } from "@components/Icons";
 import PageHeader from "@components/PageHeader/PageHeader";
 import SpellButtons from "@components/SpellButtons/SpellButtons";
 import CurrentRotationControl from "@components/CurrentRotationControl/CurrentRotationControl";
@@ -13,7 +15,8 @@ import TargetCountsCard from "@components/TargetCountCard/TargetCountsCard";
 import TalentsCard from "@components/TalentsCard/TalentsCard";
 import SwirlButton from "@components/Buttons/SwirlButton";
 import { CLASSES } from "@data/class";
-import spell from "@data/spells/spell";
+import { getTalentRank, type TalentMap } from "@data/shared/engine";
+import type spell from "@data/spells/spell";
 import SPELLS from "@data/spells";
 import TALENTS from "@data/specs/monk/mistweaver/talents";
 import SHARED from "@data/specs/monk/talents";
@@ -21,27 +24,34 @@ import { CHIJI_ABILITIES } from "@data/specs/monk/mistweaver/spells";
 import { useRotationManager } from "@hooks/useRotationManager";
 import { pluralize } from "@util/stringManipulation";
 import { calculateRotationHPS } from './simulation';
-import { RotationResult, SimulationOptions } from './types';
+import type { RotationResult, SimulationOptions } from './types';
+import { useStoredStats } from "@hooks/useStoredStats";
+
+interface TalentSnapshot {
+    specTalents: SimulationOptions["specTalents"];
+    classTalents: SimulationOptions["classTalents"];
+}
 
 const ChiJiPage: React.FC<{ title: React.ReactNode; description: React.ReactNode }> = ({ title, description }) => {
-    const theme = useTheme();
     const [rotationHPS, setRotationHPS] = useState<RotationResult[]>([]);
-    const [expandedRotations, setExpandedRotations] = useState<Set<number>>(new Set());
     const [isSimulating, setIsSimulating] = useState(false);
     const maxWidth = CONTENT_WIDTH.wide;
 
     const mistweaver = CLASSES.MONK.SPECS.MISTWEAVER;
     const { intellect, mastery, crit, versatility, haste, totalHp } = mistweaver.stats;
 
-    const mistweaverTalents = new Map<spell, boolean>([
+    const mistweaverTalents: TalentMap = new Map<spell, boolean | number>([
         [TALENTS.CELESTIAL_HARMONY, true],
+        [TALENTS.GIFT_OF_THE_CELESTIALS, true],
         [TALENTS.JADE_BOND, false],
+        [TALENTS.RESPLENDENT_MIST, false],
         [TALENTS.MIST_WRAP, true],
         [TALENTS.LOTUS_INFUSION, true],
         [TALENTS.CRANE_STYLE, true],
         [TALENTS.RAPID_DIFFUSION, true],
         [TALENTS.JADEFIRE_TEACHINGS, true],
         [TALENTS.RUSHING_WIND_KICK, false],
+        [TALENTS.MORNING_BREEZE, true],
         [TALENTS.WAY_OF_THE_CRANE, true],
         [TALENTS.FOCUSED_THUNDER, true],
         [TALENTS.EMPERORS_ELIXIR, true],
@@ -67,6 +77,8 @@ const ChiJiPage: React.FC<{ title: React.ReactNode; description: React.ReactNode
         classTalents: sharedTalents,
     });
 
+    const statsReady = useStoredStats(mistweaver, undefined, restored => setOptions(prev => ({ ...prev, ...restored })));
+
     const {
         currentRotation,
         rotations,
@@ -78,24 +90,22 @@ const ChiJiPage: React.FC<{ title: React.ReactNode; description: React.ReactNode
         removeRotation,
         hasRotations,
         onReorderRotation,
-    } = useRotationManager();
+        setCurrentRotation,
+    } = useRotationManager<TalentSnapshot>();
 
-    const addSpellToRotationCollapse = (spell: any) => {
-        addSpellToRotation(spell);
-        setExpandedRotations(new Set());
-    }
+    // talents are locked in per rotation when it's added, stats and targets stay shared
+    const simulateRotations = () => Promise.all(
+        rotations.map((rotation, index) =>
+            calculateRotationHPS(rotation.steps, index, { ...options, ...rotation.meta }, mistweaver)
+        )
+    );
 
     useEffect(() => {
         const updateHPS = async () => {
             if (rotations.length > 0) {
                 setIsSimulating(true);
                 try {
-                    const hpsData = await Promise.all(
-                        rotations.map((rotation, index) => 
-                            calculateRotationHPS(rotation.steps, index, options, mistweaver)
-                        )
-                    );
-                    setRotationHPS(hpsData);
+                    setRotationHPS(await simulateRotations());
                 } finally {
                     setIsSimulating(false);
                 }
@@ -105,36 +115,27 @@ const ChiJiPage: React.FC<{ title: React.ReactNode; description: React.ReactNode
         };
 
         updateHPS();
-    }, [rotations, options, mistweaver]);
+    }, [rotations, options.intellect, options.totalHp, options.crit, options.versatility, options.mastery, options.haste, options.enemyCount, options.allyCount, mistweaver]);
 
     const handleRefresh = async () => {
         if (rotations.length > 0) {
             setIsSimulating(true);
             try {
-                const hpsData = await Promise.all(
-                    rotations.map((rotation, index) => 
-                        calculateRotationHPS(rotation.steps, index, options, mistweaver)
-                    )
-                );
-                setRotationHPS(hpsData);
+                setRotationHPS(await simulateRotations());
             } finally {
                 setIsSimulating(false);
             }
         }
     };
 
-    const toggleRotationExpansion = (index: number) => {
-        const newExpanded = new Set(expandedRotations);
-        if (newExpanded.has(index)) {
-            newExpanded.delete(index);
-        } else {
-            newExpanded.add(index);
-        }
-        setExpandedRotations(newExpanded);
-    };
+    const enabledTalents = (snapshot?: TalentSnapshot): spell[] =>
+        snapshot
+            ? [...snapshot.specTalents.keys(), ...snapshot.classTalents.keys()]
+                .filter(talent => getTalentRank(snapshot.specTalents, talent) > 0 || getTalentRank(snapshot.classTalents, talent) > 0)
+            : [];
 
     return (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px' }}>
             <PageHeader
                 title={title} 
                 subtitle={description}
@@ -147,8 +148,8 @@ const ChiJiPage: React.FC<{ title: React.ReactNode; description: React.ReactNode
                         {
                             key: "stats",
                             title: "stats",
-                            summary: statsSummary(options),
-                            content: <StatsCard options={options} onOptionsChange={setOptions} spec={mistweaver} />,
+                            summary: statsReady ? statsSummary(options) : "",
+                            content: <StatsCard loading={!statsReady} options={options} onOptionsChange={setOptions} spec={mistweaver} />,
                         },
                         {
                             key: "targets",
@@ -171,6 +172,12 @@ const ChiJiPage: React.FC<{ title: React.ReactNode; description: React.ReactNode
                                             setOptions(prev => ({
                                                 ...prev,
                                                 specTalents: new Map(prev.specTalents).set(talent, checked)
+                                            }));
+                                        }}
+                                        onRankChange={(talent, rank) => {
+                                            setOptions(prev => ({
+                                                ...prev,
+                                                specTalents: new Map(prev.specTalents).set(talent, rank)
                                             }));
                                         }}
                                     />
@@ -207,7 +214,7 @@ const ChiJiPage: React.FC<{ title: React.ReactNode; description: React.ReactNode
                                     ? CHIJI_ABILITIES.map(s => s.id === SPELLS.RISING_SUN_KICK.id ? TALENTS.RUSHING_WIND_KICK : s)
                                     : CHIJI_ABILITIES
                             }
-                            addSpellToTable={addSpellToRotationCollapse}
+                            addSpellToTable={addSpellToRotation}
                         />
                     </Box>
 
@@ -218,7 +225,7 @@ const ChiJiPage: React.FC<{ title: React.ReactNode; description: React.ReactNode
                         <CurrentRotationControl
                             currentRotation={currentRotation}
                             onRemoveSpell={removeSpellFromRotation}
-                            onFinalizeRotation={finalizeRotation}
+                            onFinalizeRotation={() => finalizeRotation({ specTalents: options.specTalents, classTalents: options.classTalents })}
                             onClearCurrentRotation={clearCurrentRotation}
                             onClearAllRotations={clearAllRotations}
                             hasRotations={hasRotations}
@@ -245,18 +252,16 @@ const ChiJiPage: React.FC<{ title: React.ReactNode; description: React.ReactNode
                                 <Grid 
                                     size={{
                                         xs: 12,
-                                        md: rotationHPS.length === 1 ? 12 : 6,
-                                        lg: rotationHPS.length === 1 ? 12 : rotationHPS.length === 2 ? 6 : 4
+                                        md: rotationHPS.length === 1 ? 12 : 6
                                     }}
                                     key={index}
                                 >
                                     <RotationCard
                                         rotation={rotation}
+                                        talents={enabledTalents(rotations[index]?.meta)}
                                         index={index}
-                                        expanded={expandedRotations.has(index)}
-                                        onToggleExpansion={() => toggleRotationExpansion(index)}
+                                        onCopy={() => setCurrentRotation(rotations[index].steps.map(step => ({ ...step, uuid: uuidv4() })))}
                                         onDelete={() => removeRotation(rotations[index].id)}
-                                        theme={theme}
                                     />
                                 </Grid>
                             ))}
