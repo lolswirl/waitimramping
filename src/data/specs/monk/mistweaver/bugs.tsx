@@ -1159,6 +1159,14 @@ const BUGS: Bug[] = [
         title: <>Does not heal targets with HoTs from Master of Harmony</>,
         description: <><SpellLink spell={TALENTS.RUSHING_WIND_KICK}/> does not heal targets that have a HoT from Master of Harmony on them: <SpellLink spell={TALENTS.COALESCENCE}/>, <SpellLink spell={TALENTS.PURIFIED_SPIRIT}/>, or the <SpellLink spell={TALENTS.ASPECT_OF_HARMONY_HOT}/> HoT.</>,
         buildsTested: ["69933"],
+    },
+    {
+        spell: TALENTS.ZEN_PULSE,
+        affectedSpells: [SPELLS.SHEILUNS_GIFT],
+        severity: SEVERITY.MEDIUM,
+        title: <><SpellLink spell={SPELLS.SHEILUNS_GIFT} /> consumes all stacks at once</>,
+        description: <>A single <SpellLink spell={SPELLS.SHEILUNS_GIFT} /> cast consumes every stack of <SpellLink spell={TALENTS.ZEN_PULSE} /> at once, so at 2 stacks one cast eats both. <SpellLink spell={SPELLS.VIVIFY} /> correctly consumes one stack per cast.</>,
+        buildsTested: ["71586"],
     }
 ];
 
