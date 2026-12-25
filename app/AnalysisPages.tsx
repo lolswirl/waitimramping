@@ -14,6 +14,7 @@ import WhenDoIRamp from "./when-do-i-ramp/WhenDoIRamp";
 import Timeline from "./timeline/Timeline";
 import Interactions from "./analysis/interactions/Interactions"
 import StatConverter from "./analysis/stat-converter/StatConverter";
+import AspectOfHarmony from "./analysis/aspect-of-harmony/AspectOfHarmony";
 import SPELLS from "@data/spells";
 import SpellLink from "@components/SpellLink";
 import TALENTS from "@data/talents";
@@ -221,6 +222,18 @@ export const statConverter = {
     component: StatConverter,
 }
 
+export const aspectOfHarmony = {
+    label: <SpellLink spell={TALENTS.ASPECT_OF_HARMONY}/>,
+    path: "/analysis/aspect-of-harmony",
+    preview: "/previews/aspect-of-harmony.png",
+    description: <>
+        See how a <SpellLink spell={SPELLS.THUNDER_FOCUS_TEA}/> window splits vitality between damage and healing
+    </>,
+    tags: ["Healing", "Damage", "Monk", "Rotation"],
+    createdDate: date(2026, 12, 4),
+    component: AspectOfHarmony,
+}
+
 export const analysisPages: AnalysisPage[] = [
     spellReference,
     externalComparison,
@@ -237,5 +250,6 @@ export const analysisPages: AnalysisPage[] = [
     whenDoIRamp,
     spellTimeline,
     interactions,
-    statConverter
+    statConverter,
+    aspectOfHarmony
 ];
